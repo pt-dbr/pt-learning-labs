@@ -78,7 +78,15 @@ button:hover { border-color: var(--accent); }
   :root { color-scheme: light; }
   body.sheet-page { background: white; color: black; font: 11pt system-ui, sans-serif; }
 }
-.code-switches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.code-bench { grid-template-columns: minmax(0, 1fr); }
+.code-switches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(3.6rem, 1fr);
+  overflow-x: auto;
+  padding: .3rem;
+}
+.code-switches .bit-switch { padding-inline: .15rem; white-space: nowrap; }
 .bit-picture { max-width: 52rem; padding-block: .35rem .8rem; }
 .bit-picture-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-block: .6rem; }
 .bit-picture-card { margin: 0; padding: .7rem; background: var(--bg); border: 1px solid var(--border); border-radius: .65rem; }
