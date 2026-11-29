@@ -30,23 +30,3 @@ function setCurrentSection() {
 }
 window.addEventListener('hashchange', setCurrentSection);
 setCurrentSection();
-
-const dogs = document.querySelector('#dogs');
-const dogIcons = document.querySelector('#dog-icons');
-const dogResult = document.querySelector('#dog-result');
-const bedMessages = [
-  '0 Hunde · Platz für beide.',
-  '1 Hund · Natürlich in der Mitte.',
-  '2 Hunde · Die Menschen rücken zusammen.',
-  '3 Hunde · Die Decke ist offiziell Hundebesitz.',
-  '4 Hunde · Die Menschen schlafen quer.',
-  '5 Hunde · Die Menschen könnten alternativ das Körbchen benutzen.',
-];
-
-function arrangeDogs() {
-  const count = dogs.valueAsNumber;
-  dogIcons.textContent = '🐶'.repeat(count);
-  dogResult.textContent = bedMessages[count];
-}
-dogs.addEventListener('input', arrangeDogs);
-arrangeDogs();

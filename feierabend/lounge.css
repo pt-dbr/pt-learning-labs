@@ -1,0 +1,41 @@
+.lounge-header nav { justify-content: flex-end; }
+.lounge-hero {
+  display: grid;
+  align-items: center;
+  min-height: clamp(19rem, 34vw, 30rem);
+  padding: 2rem max(1.3rem, calc((100% - 72rem) / 2));
+  background: linear-gradient(90deg, #11171de8, #11171dac 43%, #11171d27), url("lounge.jpg") center / cover, #20252a;
+  border-bottom: 1px solid var(--border);
+}
+.lounge-hero h1 { font-weight: 730; }
+.lounge-hero p { margin-top: .65rem; font-size: 1.3rem; color: #ffdfa9; }
+.stop { margin-top: 1.35rem; padding: .6rem 1rem; background: #36251e; border-color: #ce9b67; color: #ffe5ba; font-weight: 700; }
+.lounge-content { width: min(100% - 2rem, 72rem); margin: 1.4rem auto 2rem; display: grid; gap: 1.4rem; }
+.lounge-content h2 { margin-bottom: .55rem; }
+.lounge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.lounge-card h3 { margin-bottom: .55rem; color: #f0ca92; }
+.lounge-card button { border-color: #717e8a; }
+.lounge-card button:disabled { opacity: .55; }
+.lounge-card :is(blockquote, ul) { margin: .7rem 0; }
+.lounge-card blockquote { font-size: clamp(1.15rem, 2vw, 1.55rem); padding: .9rem; background: #201d1b; border-inline-start: 3px solid #dbaa76; }
+.paperwork, .chill-list { list-style: none; padding: 0; }
+.paperwork li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .3rem; border-bottom: 1px solid var(--border); }
+.paperwork .shredded span { text-decoration: line-through; color: var(--muted); }
+.paperwork .shredded { animation: shred .23s ease-out; }
+@keyframes shred { 50% { opacity: .4; transform: translateY(.18rem); } }
+#paper-status { margin-bottom: .55rem; color: var(--muted); }
+.chill-list label { display: flex; align-items: center; gap: .45rem; min-height: 2.5rem; }
+.lounge-card input { accent-color: var(--accent); }
+.lounge-card label[for="dogs"] { display: block; margin-top: .6rem; }
+#dogs { width: min(100%, 20rem); min-height: 2.5rem; }
+.dog-bed { display: grid; grid-template-columns: auto 1fr auto; gap: .3rem; text-align: center; border: 1px solid var(--border); border-radius: .5rem; max-width: 20rem; padding: .45rem; margin: .35rem 0; }
+#dog-icons { min-width: 0; overflow-wrap: anywhere; }
+#rain-room { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 1.3rem; color: var(--text); background: linear-gradient(0deg, #081018ec, transparent 65%), url("regenfenster.jpg") center / cover, #101e28; }
+#rain-room[open] { display: grid; align-content: end; }
+#rain-room::backdrop { background: #10171f; }
+.rain-copy { width: min(100%, 72rem); margin-inline: auto; }
+.rain-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.rain-actions button { border-color: #778690; }
+#rain-status:not(:empty) { margin-top: .55rem; }
+@media (max-width: 42rem) { .lounge-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .paperwork .shredded { animation: none; } }

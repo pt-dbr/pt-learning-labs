@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151b21">
+  <title>Secret Teacher Lounge · Learning-Labs</title>
+  <link rel="icon" href="../assets/pt-wabe.png">
+  <link rel="stylesheet" href="../portal.css?v=5">
+  <link rel="stylesheet" href="../pt-header.css">
+  <link rel="stylesheet" href="lounge.css">
+  <script src="lounge.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="site-header lounge-header">
+    <a class="brand" href="../index.html">
+      <img src="../assets/pt-wabe.png" width="58" height="58" alt="PT">
+      <span><strong>Learning-Labs</strong><small>eine Lernwelt für alle</small></span>
+    </a>
+    <nav aria-label="Navigation"><a href="../index.html#lehrkraefte">Zurück zum Portal</a></nav>
+  </header>
+  <main id="inhalt" tabindex="-1">
+    <section class="lounge-hero" aria-labelledby="lounge-title">
+      <div><h1 id="lounge-title">Secret Teacher Lounge</h1><p>Für heute reicht’s.</p>
+        <button id="stop" class="stop" type="button">Feierabend-Notaus</button></div>
+    </section>
+    <div class="lounge-content">
+      <section aria-labelledby="humor-title">
+        <h2 id="humor-title">Zum Schmunzeln</h2>
+        <div class="lounge-grid">
+          <article class="panel lounge-card">
+            <h3>Kaffee-Orakel</h3>
+            <blockquote id="fortune" aria-live="polite">„Heute darf die To-do-Liste alleine nachsitzen.“</blockquote>
+            <button id="next-fortune" type="button">Noch einen Schluck Weisheit</button>
+          </article>
+          <article class="panel lounge-card">
+            <h3>Bürokratie-Schredder</h3>
+            <p>Welche fiktiven Zettel dürfen heute weg?</p>
+            <ul id="paperwork" class="paperwork">
+              <li><span>Formular zum Beantragen eines Formulars</span><button type="button">Schreddern</button></li>
+              <li><span>Dokumentation der Dokumentation</span><button type="button">Schreddern</button></li>
+              <li><span>Nur noch eine klitzekleine Statistik</span><button type="button">Schreddern</button></li>
+            </ul>
+            <p id="paper-status" role="status">0 von 3 Zetteln geschreddert.</p>
+            <button id="paper-reset" type="button" disabled>Zettel zurücklegen</button>
+          </article>
+        </div>
+      </section>
+      <section aria-labelledby="rest-title">
+        <h2 id="rest-title">Zum Abschalten</h2>
+        <div class="lounge-grid">
+          <article class="panel lounge-card">
+            <h3>Chill Lab</h3>
+            <p>Abschalten. Loslassen. Herumlümmeln.</p>
+            <ul class="chill-list">
+              <li><label><input type="checkbox" autocomplete="off"> Die Schultasche bleibt jetzt zu.</label></li>
+              <li><label><input type="checkbox" autocomplete="off"> Neue Ideen dürfen bis morgen warten.</label></li>
+              <li><label><input type="checkbox" autocomplete="off"> Das Sofa hat Vorrang.</label></li>
+            </ul>
+          </article>
+          <article class="panel lounge-card">
+            <h3>Sleep Lab · Hunde-Tetris</h3>
+            <p>Wissenschaftliche Grundlage: keinerlei.</p>
+            <label for="dogs">Wie viele Hunde passen ins Bett?</label>
+            <input id="dogs" type="range" min="0" max="5" value="0" autocomplete="off">
+            <div class="dog-bed" aria-hidden="true"><span>🙂</span><span id="dog-icons"></span><span>🙂</span></div>
+            <output id="dog-result" for="dogs">0 Hunde · Platz für beide.</output>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><span>ABSOLUTELY NO LEARNING EDITION</span><a href="../index.html#lehrkraefte">Zurück zum Portal</a></footer>
+  <dialog id="rain-room" aria-labelledby="rain-title">
+    <div class="rain-copy">
+      <h2 id="rain-title">Ein Moment am Regenfenster</h2>
+      <div class="rain-actions">
+        <button id="rain-audio" type="button" aria-pressed="false">Regengeräusch einschalten</button>
+        <form method="dialog"><button type="submit" autofocus>Zurück zur Lounge</button></form>
+      </div>
+      <p id="rain-status" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>

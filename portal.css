@@ -70,15 +70,6 @@ select, button { font: inherit; color: var(--text); background: var(--tile); bor
 details { border-top: 1px solid var(--border); padding-block: .55rem; }
 summary { cursor: pointer; padding-block: .3rem; }
 details p { padding: .3rem 0 .6rem; }
-.easter { border: 0; padding: .3rem 0 0; }
-.easter summary { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; margin-inline-start: auto; color: var(--accent); }
-.easter summary::-webkit-details-marker { display: none; }
-.easter-copy { padding: .65rem .85rem; background: var(--bg); border-radius: .65rem; }
-.easter-copy h3:not(:first-child) { margin-top: .7rem; }
-.easter-copy label, .easter-copy output, .easter-copy small { display: block; }
-.easter-copy input[type="range"] { width: min(100%, 18rem); min-height: 2rem; accent-color: var(--accent); }
-.bed { display: flex; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--border); border-radius: .5rem; max-width: 18rem; padding: .35rem; }
-.easter-copy small { color: var(--muted); margin-top: .45rem; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .8rem clamp(1rem, 3vw, 3rem) 1.5rem; color: var(--muted); }
 @media (min-width: 58.01rem) {
   .hero {
@@ -106,3 +97,5 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   .row strong { overflow-wrap: anywhere; }
   .tile strong { overflow-wrap: anywhere; }
 }
+.lounge-door { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; margin: .3rem 0 0 auto; color: var(--accent); border-radius: .55rem; }
+.lounge-door:hover { background: var(--tile); }

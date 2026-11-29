@@ -6,9 +6,9 @@
   <meta name="description" content="Digitale Labore für den Unterricht und Werkzeuge für Lehrkräfte.">
   <title>PT-Learning-Labs – eine Lernwelt für alle</title>
   <link rel="icon" href="assets/pt-wabe.png">
-  <link rel="stylesheet" href="portal.css?v=4">
+  <link rel="stylesheet" href="portal.css?v=5">
   <link rel="stylesheet" href="pt-header.css">
-  <script src="portal.js" defer></script>
+  <script src="portal.js?v=2" defer></script>
 </head>
   <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -87,21 +87,7 @@
             </a>
             <div class="row"><svg><use href="#book"/></svg><span><strong>Teacher Lab</strong><small>Werkstatt für Lernmaterialien</small></span><span class="status">Geplant</span></div>
           </div>
-          <details class="easter">
-            <summary aria-label="Feierabend öffnen"><svg aria-hidden="true"><use href="#moon"/></svg></summary>
-            <div class="easter-copy">
-              <h3>Chill Lab</h3>
-              <p>Abschalten. Loslassen. Herumlümmeln.</p>
-              <label><input type="checkbox" autocomplete="off"> Neue Ideen dürfen bis morgen warten.</label>
-              <h3>Sleep Lab</h3>
-              <p>Hunde-Tetris · wissenschaftliche Grundlage: keinerlei.</p>
-              <label for="dogs">Wie viele Hunde liegen im Bett?</label>
-              <input id="dogs" type="range" min="0" max="5" value="0" autocomplete="off">
-              <div class="bed" aria-hidden="true"><span>🙂</span><span id="dog-icons"></span><span>🙂</span></div>
-              <output id="dog-result" for="dogs">0 Hunde · Platz für beide.</output>
-              <small>ABSOLUTELY NO LEARNING EDITION</small>
-            </div>
-          </details>
+          <a class="lounge-door" href="feierabend/index.html" aria-label="Feierabend öffnen"><svg aria-hidden="true"><use href="#moon"/></svg></a>
         </section>
       </div>
 
@@ -150,4 +136,5 @@
   <footer><span>PT-Learning-Labs · eine Lernwelt für alle</span><a href="#start">Zurück nach oben</a></footer>
 </body>
 </html>
+
 
