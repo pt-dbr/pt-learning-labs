@@ -79,6 +79,20 @@ button:hover { border-color: var(--accent); }
   body.sheet-page { background: white; color: black; font: 11pt system-ui, sans-serif; }
 }
 .code-switches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bit-picture { max-width: 52rem; padding-block: .35rem .8rem; }
+.bit-picture-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-block: .6rem; }
+.bit-picture-card { margin: 0; padding: .7rem; background: var(--bg); border: 1px solid var(--border); border-radius: .65rem; }
+.bit-picture-card h3 { display: flex; align-items: center; gap: .55rem; }
+.picture-digit { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid #929da5; border-radius: .35rem; }
+.picture-digit-on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.circuit { display: block; width: 100%; height: auto; max-width: 23rem; margin-inline: auto; stroke: #b9c2c9; stroke-width: 2.5; }
+.circuit text { text-anchor: middle; fill: var(--text); stroke: none; font-size: 15px; }
+.circuit-on { stroke: var(--accent); }
+.circuit .lit-bulb { fill: var(--accent); }
+.circuit .bulb-filament { stroke: var(--bg); }
+.bit-signal { border-top: 1px solid var(--border); margin-top: .55rem; padding-top: .55rem; color: var(--accent); }
+.bit-picture-note { color: var(--muted); }
+@media (max-width: 36rem) { .bit-picture-grid { grid-template-columns: minmax(0, 1fr); } }
 .lamp-code-sheet { margin-top: 1.4rem; }
 .lamp-code-sheet ol { margin-block: .35rem .7rem; padding-inline-start: 1.5rem; }
 .code-table { width: 100%; border-collapse: collapse; margin-block: .65rem .9rem; }

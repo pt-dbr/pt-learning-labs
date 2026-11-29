@@ -6,7 +6,7 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=3">
+  <link rel="stylesheet" href="bits.css?v=4">
   <script src="bits.js?v=3" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
@@ -64,13 +64,40 @@
         <ul><li>001 bedeutet „Hallo“.</li><li>010 bedeutet „Ja“.</li><li>011 bedeutet „Nein“.</li><li>100 bedeutet „Pause“.</li></ul>
       </details>
       <details><summary>Was bedeutet das im Computer?</summary>
-        <p>Ein Bit hat zwei mögliche Werte.</p>
-        <p>Wir schreiben diese Werte als 0 und 1.</p>
-        <p>Bei unserer Lampe bedeutet 0 „aus“ und 1 „an“.</p>
-        <p>Im Computer arbeiten winzige elektronische Schalter, die Transistoren heißen.</p>
-        <p>Ein Transistor kann einen Stromfluss steuern.</p>
-        <p>Digitale Schaltungen lesen oft eine niedrige Spannung als 0 und eine hohe Spannung als 1.</p>
-        <p>Die 0 bedeutet dabei nicht, dass im ganzen Computer kein Strom fließt.</p>
+        <div class="bit-picture">
+          <p><strong>Ein Bit kann zwei Werte haben.</strong></p>
+          <div class="bit-picture-grid">
+            <figure class="bit-picture-card">
+              <h3><span class="picture-digit">0</span> Lampe aus</h3>
+              <svg class="circuit" viewBox="0 0 300 150" role="img" aria-labelledby="circuit-off-title">
+                <title id="circuit-off-title">Stromkreis mit Batterie, offenem Schalter und dunkler Lampe</title>
+                <path d="M103 46H35v76h105m20 0h105V64M247 46H167M103 46l52-22"/>
+                <circle cx="103" cy="46" r="3"/><circle cx="167" cy="46" r="3"/>
+                <circle cx="265" cy="46" r="18"/><path d="m256 37 18 18m0-18-18 18M140 111v22m20-17v12"/>
+                <text x="130" y="76">Schalter offen</text>
+                <text x="150" y="105">Batterie</text>
+              </svg>
+              <figcaption>Die Lücke unterbricht den Stromkreis. Es fließt kein Strom durch die Lampe.</figcaption>
+              <p class="bit-signal"><strong>Am Computer-Eingang</strong><br>Niedrige Spannung → 0</p>
+            </figure>
+            <figure class="bit-picture-card">
+              <h3><span class="picture-digit picture-digit-on">1</span> Lampe an</h3>
+              <svg class="circuit circuit-on" viewBox="0 0 300 150" role="img" aria-labelledby="circuit-on-title">
+                <title id="circuit-on-title">Geschlossener Stromkreis mit Batterie und leuchtender Lampe</title>
+                <path d="M103 46H35v76h105m20 0h105V64M247 46H167M103 46h64"/>
+                <circle cx="103" cy="46" r="3"/><circle cx="167" cy="46" r="3"/>
+                <circle class="lit-bulb" cx="265" cy="46" r="18"/><path class="bulb-filament" d="m256 37 18 18m0-18-18 18"/>
+                <path d="M265 16V9m-24 15-5-5m53 5 5-5M140 111v22m20-17v12"/>
+                <text x="130" y="76">Schalter zu</text>
+                <text x="150" y="105">Batterie</text>
+              </svg>
+              <figcaption>Der Stromkreis ist geschlossen. Strom fließt durch die Lampe.</figcaption>
+              <p class="bit-signal"><strong>Am Computer-Eingang</strong><br>Hohe Spannung → 1</p>
+            </figure>
+          </div>
+          <p class="bit-picture-note"><strong>Im Computer</strong> steuern winzige elektronische Schalter den Stromfluss. Sie heißen <strong>Transistoren</strong>.</p>
+          <p class="bit-picture-note">Die 0 beschreibt die Spannung an einer Stelle im Computer. Andere Teile können dabei weiterlaufen.</p>
+        </div>
       </details>
       <section class="training" data-practice="licht">
         <h3>Mission · Sendebefehl</h3>
