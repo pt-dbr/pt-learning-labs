@@ -6,7 +6,7 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=5">
+  <link rel="stylesheet" href="bits.css?v=6">
   <script src="bits.js?v=3" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
@@ -88,12 +88,20 @@
       <div class="bench">
         <div>
           <h3>Sendestation</h3>
+          <figure class="light-illustration">
+            <img src="licht-schalten.jpg" width="1000" height="500" alt="Ein Kind drückt den rechten von drei Schaltern. Nur die rechte Lampe leuchtet." decoding="async">
+            <figcaption>Nur rechts leuchtet die Lampe. Das Muster ist <strong>0&nbsp;0&nbsp;1</strong>.</figcaption>
+          </figure>
           <p>Tippe auf eine Lampe, um sie umzustellen.</p>
           <div class="switches" id="sender" role="group" aria-label="Drei Lampenschalter"></div>
           <div class="controls"><button id="send" type="button">Muster senden</button><button id="reset-light" type="button">Zurücksetzen</button></div>
         </div>
         <div>
           <h3>Empfangsstation</h3>
+          <figure class="light-illustration">
+            <img src="licht-senden.jpg" width="1000" height="500" alt="Ein Pfeil zeigt vom sendenden zum empfangenden Kind. An beiden Stationen leuchtet nur die mittlere Lampe." decoding="async">
+            <figcaption>Beide Kinder sehen das gleiche Muster: <strong>0&nbsp;1&nbsp;0</strong>.</figcaption>
+          </figure>
           <div class="switches" id="receiver" aria-hidden="true"></div>
           <p id="received" role="status">Noch kein Muster empfangen.</p><ol class="signal-log" id="signal-log" aria-label="Empfangene Signale"></ol>
           <p>Der Empfänger sieht das Muster erst nach dem Senden.</p>
