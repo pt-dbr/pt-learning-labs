@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
+  <link rel="icon" href="../assets/pt-wabe.png">
+  <link rel="stylesheet" href="../portal.css">
+  <link rel="stylesheet" href="bits.css">
+  <script src="bits.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="site-header">
+    <div class="brand"><img src="../assets/pt-wabe.png" width="58" height="58" alt="PT"><span><strong>Learning-Labs</strong><small>Informatik</small></span></div>
+    <nav aria-label="Seitennavigation"><a href="../index.html">Zum Portal</a><a href="#forscherblatt">Forscherblatt</a></nav>
+  </header>
+  <main class="lab" id="inhalt" tabindex="-1">
+    <div class="lab-intro">
+      <h1>Bits &amp; Binärzahlen</h1>
+      <p>Schalte Lampen. Verschicke Zeichen. Entschlüssele Farben.</p>
+      <nav class="lab-nav" aria-label="Experimente">
+        <a class="button" href="#licht">Klasse 5–6 · Lichtsignale</a>
+        <a class="button" href="#zahlen">Klasse 7 · Binärzahlen</a>
+        <a class="button" href="#ascii">Klasse 7 · ASCII</a>
+        <a class="button" href="#farben">Klasse 8–9 · Hex-Farben</a>
+      </nav>
+    </div>
+    <noscript>Aktiviere JavaScript, um die Experimente zu bedienen. Erklärungen und Forscherblatt stehen auch ohne JavaScript bereit.</noscript>
+
+    <section class="panel lab-panel" id="licht" aria-labelledby="licht-titel">
+      <span class="level">Klasse 5–6</span>
+      <h2 id="licht-titel">Licht an, Licht aus</h2>
+      <p>Bei einer einfachen Lampe schließt ein Schalter den Stromkreis.</p>
+      <p>Strom fließt und die Lampe leuchtet.</p>
+      <p>Ist der Stromkreis offen, bleibt die Lampe aus.</p>
+      <div class="bench">
+        <div>
+          <h3>Sendestation</h3>
+          <p>Tippe auf eine Lampe, um sie umzustellen.</p>
+          <div class="switches" id="sender" role="group" aria-label="Drei Lampenschalter"></div>
+          <div class="controls"><button id="send" type="button">Muster senden</button><button id="reset-light" type="button">Zurücksetzen</button></div>
+        </div>
+        <div>
+          <h3>Empfangsstation</h3>
+          <div class="switches" id="receiver" aria-hidden="true"></div>
+          <p id="received" role="status">Noch kein Muster empfangen.</p>
+          <p>Der Empfänger sieht das Muster erst nach dem Senden.</p>
+        </div>
+      </div>
+      <details><summary>Eine Code-Tabelle zum Ausprobieren</summary>
+        <p>Die Reihenfolge ist links, Mitte, rechts.</p>
+        <ul><li>001 bedeutet „Hallo“.</li><li>010 bedeutet „Ja“.</li><li>011 bedeutet „Nein“.</li><li>100 bedeutet „Pause“.</li></ul>
+      </details>
+      <details><summary>Was bedeutet das im Computer?</summary>
+        <p>Ein Bit hat zwei mögliche Werte.</p>
+        <p>Wir schreiben diese Werte als 0 und 1.</p>
+        <p>Bei unserer Lampe bedeutet 0 „aus“ und 1 „an“.</p>
+        <p>Im Computer arbeiten winzige elektronische Schalter, die Transistoren heißen.</p>
+        <p>Ein Transistor kann einen Stromfluss steuern.</p>
+        <p>Digitale Schaltungen lesen oft eine niedrige Spannung als 0 und eine hohe Spannung als 1.</p>
+        <p>Die 0 bedeutet dabei nicht, dass im ganzen Computer kein Strom fließt.</p>
+      </details>
+      <aside class="mission"><h3>Forscherauftrag · Eine geheime Vereinbarung</h3>
+        <ol><li>Vereinbart zu zweit eine Bedeutung für vier Lampenmuster.</li><li>Sendet euch abwechselnd eine Nachricht.</li><li>Tauscht die Bedeutung zweier Muster und beobachtet, was beim Empfangen passiert.</li></ol>
+        <p><strong>Transfer:</strong> Warum müssen Sender und Empfänger dieselbe Code-Tabelle kennen?</p>
+      </aside>
+    </section>
+
+    <section class="panel lab-panel" id="zahlen" aria-labelledby="zahlen-titel">
+      <span class="level">Klasse 7</span>
+      <h2 id="zahlen-titel">Das Stellenwert-Labor</h2>
+      <p>Von rechts nach links verdoppelt sich der Stellenwert.</p>
+      <p>Eine 1 zählt ihren Stellenwert zur Summe dazu.</p>
+      <div class="bench single">
+        <h3>Schalte ein Byte</h3>
+        <div class="switches byte" id="byte" role="group" aria-label="Acht Bits mit Stellenwerten"></div>
+        <output class="readout" id="byte-value" aria-live="polite">00000000₂ = 0₁₀</output>
+      </div>
+      <div class="experiments">
+        <form id="decimal-form" class="experiment">
+          <h3>Dezimal → Binär</h3>
+          <label for="decimal">Ganze Zahl von 0 bis 255</label>
+          <div class="controls"><input id="decimal" type="text" inputmode="numeric" maxlength="3" value="13" required><button type="submit">Darstellen</button></div>
+          <p id="decimal-result" aria-live="polite"></p>
+          <ol id="division"></ol>
+        </form>
+        <form id="binary-form" class="experiment">
+          <h3>Binär → Dezimal</h3>
+          <label for="binary">Eine bis acht Stellen mit 0 und 1</label>
+          <div class="controls"><input id="binary" type="text" inputmode="numeric" maxlength="8" value="10110" required><button type="submit">Berechnen</button></div>
+          <p id="binary-result" aria-live="polite"></p>
+        </form>
+      </div>
+      <details><summary>Sprachhilfe und Rechenweg</summary>
+        <p>Eine Zweierpotenz ist ein Stellenwert wie 1, 2, 4 oder 8.</p>
+        <p>Ganz rechts steht 2⁰ = 1.</p>
+        <p>Bei der Division durch 2 ist der Rest immer 0 oder 1.</p>
+        <p>Lies die Reste von unten nach oben, um die Binärzahl zu erhalten.</p>
+        <p>Führende Nullen verändern den Wert einer Binärzahl nicht.</p>
+      </details>
+      <aside class="mission"><h3>Forscherauftrag · Verdoppeln ohne Rechner</h3>
+        <ol><li>Stelle die 13 dar.</li><li>Schiebe jede eingeschaltete Stelle um einen Platz nach links.</li><li>Vergleiche den neuen Wert mit dem alten Wert.</li></ol>
+        <p><strong>Transfer:</strong> Wann passt das Ergebnis beim Verschieben nicht mehr in acht Bits?</p>
+      </aside>
+    </section>
+
+    <section class="panel lab-panel" id="ascii" aria-labelledby="ascii-titel">
+      <span class="level">Klasse 7</span>
+      <h2 id="ascii-titel">ASCII · Zahlen werden Zeichen</h2>
+      <p>ASCII legt fest, welche Zahl zu welchem Zeichen gehört.</p>
+      <p>Standard-ASCII ist ein 7-Bit-Code mit den Werten 0 bis 127.</p>
+      <p>Unser Labor zeigt die druckbaren Zeichen als 8-Bit-Gruppen mit einer Null vorne.</p>
+      <div class="experiments">
+        <form id="ascii-encode" class="experiment">
+          <h3>Zeichen → Bits</h3>
+          <label for="ascii-text">Kurzer Rätseltext mit Standard-ASCII</label>
+          <div class="controls"><input id="ascii-text" type="text" maxlength="24" value="Hi!" required autocomplete="off" spellcheck="false"><button type="submit">Codieren</button></div>
+          <output id="ascii-encoded" class="readout" aria-live="polite"></output>
+        </form>
+        <form id="ascii-decode" class="experiment">
+          <h3>Bits → Zeichen</h3>
+          <label for="ascii-bits">Acht Bits pro Zeichen, getrennt durch Leerzeichen</label>
+          <div class="controls"><input id="ascii-bits" type="text" maxlength="215" value="01000001 01000010" required autocomplete="off" spellcheck="false"><button type="submit">Decodieren</button></div>
+          <output id="ascii-decoded" class="readout" aria-live="polite"></output>
+        </form>
+      </div>
+      <details><summary>Ausschnitt aus der ASCII-Tabelle</summary>
+        <table><caption>Druckbare ASCII-Zeichen</caption><thead><tr><th scope="col">Zeichen</th><th scope="col">Dezimal</th><th scope="col">Binär im Byte</th></tr></thead><tbody>
+          <tr><th scope="row">Leerzeichen</th><td>32</td><td>00100000</td></tr><tr><th scope="row">0</th><td>48</td><td>00110000</td></tr><tr><th scope="row">A</th><td>65</td><td>01000001</td></tr><tr><th scope="row">a</th><td>97</td><td>01100001</td></tr>
+        </tbody></table>
+        <p>Zeichen wie ä, ß oder Emojis gehören nicht zu Standard-ASCII.</p>
+        <p>UTF-8 kann diese Zeichen mit mehreren Bytes codieren.</p>
+      </details>
+      <aside class="mission"><h3>Forscherauftrag · Groß und klein</h3>
+        <ol><li>Codiere A und a.</li><li>Vergleiche die beiden Bitfolgen.</li><li>Prüfe deine Entdeckung an B und b.</li></ol>
+        <p><strong>Transfer:</strong> Warum kann derselbe Bitcode bei einer anderen Vereinbarung etwas anderes bedeuten?</p>
+      </aside>
+    </section>
+
+    <section class="panel lab-panel" id="farben" aria-labelledby="farben-titel">
+      <span class="level">Klasse 8–9</span>
+      <h2 id="farben-titel">Hex-Farblabor · #RRGGBB</h2>
+      <p>Hexadezimal verwendet 16 Ziffern.</p>
+      <p>Nach 9 folgen A, B, C, D, E und F.</p>
+      <p>Eine Hex-Ziffer entspricht genau vier Bits.</p>
+      <div class="bench">
+        <div>
+          <h3>RGB mischen</h3>
+          <div class="sliders" id="channels">
+            <label for="red">Rot <output id="red-value" for="red"></output></label><input id="red" type="range" min="0" max="255" value="233">
+            <label for="green">Grün <output id="green-value" for="green"></output></label><input id="green" type="range" min="0" max="255" value="191">
+            <label for="blue">Blau <output id="blue-value" for="blue"></output></label><input id="blue" type="range" min="0" max="255" value="128">
+          </div>
+        </div>
+        <div>
+          <h3>Hex-Code lesen</h3>
+          <div class="swatch" id="swatch" aria-hidden="true"></div>
+          <output class="readout" id="color-code">#E9BF80</output>
+          <form id="hex-form">
+            <label for="hex">Sechs Hex-Ziffern, z. B. #33AAFF</label>
+            <div class="controls"><input id="hex" type="text" maxlength="7" value="#E9BF80" required autocomplete="off" spellcheck="false"><button type="submit">Farbe anzeigen</button></div>
+          </form>
+          <p id="hex-message" aria-live="polite"></p>
+        </div>
+      </div>
+      <details><summary>Warum sind es sechs Hex-Ziffern?</summary>
+        <p>Jeder der drei Farbkanäle hat einen Wert von 0 bis 255.</p>
+        <p>Zwei Hex-Ziffern reichen für einen solchen Wert.</p>
+        <p>Für Rot, Grün und Blau zusammen brauchst du also sechs Hex-Ziffern oder 24 Bits.</p>
+        <p>Beispiel: 3A bedeutet 3 × 16 + 10 = 58.</p>
+      </details>
+      <aside class="mission"><h3>Forscherauftrag · Die Farben des Lichts</h3>
+        <ol><li>Teste #FF0000, #00FF00 und #0000FF.</li><li>Vermute, welche Farbe #FFFF00 ergibt.</li><li>Überprüfe deine Vermutung.</li><li>Finde drei Farben, bei denen Rot, Grün und Blau gleich stark sind.</li></ol>
+        <p><strong>Transfer:</strong> Warum ergibt viel rotes und grünes Licht am Monitor Gelb, während das Mischen von Malfarben anders funktioniert?</p>
+      </aside>
+    </section>
+
+    <section class="panel lab-panel worksheet" id="forscherblatt" aria-labelledby="blatt-titel">
+      <h2 id="blatt-titel">Forscherblatt · Bits &amp; Binärzahlen</h2>
+      <p>Wähle einen Auftrag und halte deine Beobachtung fest.</p>
+      <button id="print" type="button">Forscherblatt drucken / als PDF speichern</button>
+      <div class="worksheet-grid">
+        <article><h3>Lichtsignale · Klasse 5–6</h3><p>Wie viele verschiedene Muster sind mit drei Lampen möglich?</p><p>Zeichne alle Muster auf und entwickle einen Code für vier Nachrichten.</p></article>
+        <article><h3>Binärzahlen · Klasse 7</h3><p>Wandle 19 in Binär und 10110₂ in Dezimal um.</p><p>Erkläre, warum sich 1111₂ und 10000₂ nur um 1 unterscheiden.</p></article>
+        <article><h3>ASCII · Klasse 7</h3><p>Entschlüssele 01000001 01000010.</p><p>Erkläre, warum 00110000 im ASCII-Code das Zeichen „0“ bedeutet, als Zahl gelesen aber den Wert 48 hat.</p></article>
+        <article><h3>Hex-Farben · Klasse 8–9</h3><p>Zerlege #4080FF in seine Farbkanäle.</p><p>Wandle einen der Kanäle in Dezimal und in Binär um.</p></article>
+      </div>
+      <div class="writing"><p>Meine Vermutung</p><p>Meine Beobachtung / mein Rechenweg</p><p>Meine Erklärung</p></div>
+    </section>
+  </main>
+  <footer><span>PT-Learning-Labs · eine Lernwelt für alle</span><a href="../index.html">Zum Portal</a></footer>
+</body>
+</html>
+
