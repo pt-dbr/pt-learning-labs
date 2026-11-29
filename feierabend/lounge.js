@@ -5,9 +5,33 @@ const fortunes = [
   'Das Kopierpapier ist alle. Dein Feierabend beginnt trotzdem.',
   'Der Kaffee ist warm. Das ist fürs Erste ein ausreichender Lernerfolg.',
   '„Nur noch ganz kurz“ ist keine Zeiteinheit.',
+  'Der frühe Vogel kann mich mal. Ich habe erst zur zweiten Stunde.',
+  'Pädagogische Geduld ist eine nachwachsende Ressource. Allerdings nur unter regelmäßiger Kaffeezufuhr.',
+  'Manche Probleme lösen sich von allein. Andere bekommen eine eigene Arbeitsgruppe.',
+  'Wer Ordnung hält, ist nur zu faul, seine Arbeitsblätter neu zu erstellen.',
+  'Der Weg zur Hölle ist mit gut gemeinten Schulentwicklungskonzepten gepflastert.',
+  'Nicht jede Unterrichtsstunde muss ein Feuerwerk sein. Manchmal reicht es, wenn nichts brennt.',
+  'Hinter jeder erfolgreichen Lehrkraft steht ein Drucker, der ausnahmsweise funktioniert.',
+  'Die natürliche Lebenserwartung eines Kugelschreibers im Lehrerzimmer beträgt ungefähr sieben Minuten.',
+  'Wenn Plan A nicht funktioniert, improvisiere. Nenne es anschließend binnendifferenzierten Unterricht.',
+  'Eine Konferenz endet nicht, wenn alles gesagt wurde, sondern wenn es alle gesagt haben.',
+  'Deine innere Mitte befindet sich vermutlich irgendwo zwischen Kaffeemaschine und Ferienbeginn.',
+  'Heute schon individuell gefördert? Dann fördere jetzt individuell deinen Koffeinspiegel.',
+  'Schulorganisation ist die Kunst, zwölf Dinge gleichzeitig zu erledigen, während jemand ein dreizehntes von dir möchte.',
+  'Wer im Lehrerzimmer ‚Ich hätte da eine Idee‘ sagt, hat sich versehentlich für die nächste Arbeitsgruppe gemeldet.',
+  'Wenn dir das Leben Zitronen gibt, erstelle bloß kein kompetenzorientiertes Arbeitsblatt daraus.',
+  'Auch pädagogisch wertvolle Menschen dürfen pädagogisch wertlos auf dem Sofa liegen.',
+  'Der Unterschied zwischen Theorie und Praxis? In der Theorie haben alle Schüler einen Stift.',
+  'Manchmal ist die beste Fördermaßnahme eine Förderung der eigenen Freizeit.',
+  'Dein Schutzengel hat inzwischen eine Vertretungsstelle beantragt.',
+  'Du musst heute nicht die Welt retten. Du hast morgen sowieso wieder Aufsicht.',
 ];
 let fortuneIndex = 0;
 byId('next-fortune').addEventListener('click', () => {
+  if (Math.random() < 1 / 50) {
+    byId('fortune').textContent = 'Systemfehler 418 - die Lehrkraft ist alle. Bitte Kaffee nachfüllen.';
+    return;
+  }
   fortuneIndex = (fortuneIndex + 1) % fortunes.length;
   byId('fortune').textContent = '„' + fortunes[fortuneIndex] + '“';
 });
