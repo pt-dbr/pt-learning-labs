@@ -6,8 +6,8 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=11">
-  <script src="bits.js?v=4" defer></script>
+  <link rel="stylesheet" href="bits.css?v=12">
+  <script src="bits.js?v=5" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
 <body>
@@ -233,6 +233,13 @@
           <h3>Binär → Dezimal</h3>
           <label for="binary">Eine bis acht Stellen mit 0 und 1</label>
           <div class="controls"><input id="binary" type="text" inputmode="numeric" maxlength="8" value="10110" required><button type="submit">Berechnen</button></div>
+          <div class="place-value-wrap">
+            <table class="place-value-table binary-place-value">
+              <caption>Stellenwerttabelle zu deiner Eingabe</caption>
+              <thead><tr><th scope="col">128</th><th scope="col">64</th><th scope="col">32</th><th scope="col">16</th><th scope="col">8</th><th scope="col">4</th><th scope="col">2</th><th scope="col">1</th></tr></thead>
+              <tbody><tr><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr></tbody>
+            </table>
+          </div>
           <p id="binary-result" aria-live="polite"></p>
         </form>
       </div>

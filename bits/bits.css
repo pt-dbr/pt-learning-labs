@@ -72,6 +72,8 @@ button:hover { border-color: var(--accent); }
 .place-value-table caption { text-align: start; font-weight: 700; margin-bottom: .3rem; }
 .lab .place-value-table th, .lab .place-value-table td { padding: .35rem .1rem; text-align: center; }
 .place-value-table .first-remainder { background: var(--accent); color: var(--bg); font-weight: 750; }
+.binary-place-value .active-place { background: var(--accent); color: var(--bg); font-weight: 750; }
+#binary-result:not(:empty) { margin-top: .65rem; }
 .remainder-pointer, #remainder-direction { color: var(--accent); font-weight: 650; }
 .light-board { margin-top: 1rem; padding: 1rem; border: .35rem solid #8c7353; border-radius: .5rem; background: #203633; color: #fffdf4; }
 .light-board h3 { color: #ffe0a4; }

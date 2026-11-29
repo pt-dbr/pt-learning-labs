@@ -163,16 +163,40 @@ submit('decimal-form', () => {
   } while (remainder > 0);
   cells.slice(0, position + 1).forEach(cell => { cell.textContent = '0'; });
 });
+const binaryInput = byId('binary');
+const binaryResult = byId('binary-result');
+const binaryTable = document.querySelector('.binary-place-value');
+const binaryCells = [...binaryTable.tBodies[0].rows[0].cells];
+const binaryHeaders = [...binaryTable.tHead.rows[0].cells];
+
+function updateBinaryTable() {
+  const input = binaryInput.value.trim();
+  const valid = /^[01]{1,8}$/.test(input);
+  const display = (valid ? input : '').padStart(binaryCells.length, '–');
+  binaryCells.forEach((cell, index) => {
+    const bit = display[index];
+    cell.textContent = bit;
+    cell.classList.toggle('active-place', bit === '1');
+    binaryHeaders[index].classList.toggle('active-place', bit === '1');
+  });
+  return valid ? input : '';
+}
+
+binaryInput.addEventListener('input', () => {
+  updateBinaryTable();
+  binaryResult.textContent = '';
+});
+updateBinaryTable();
+
 submit('binary-form', () => {
-  const input = byId('binary').value.trim();
-  const result = byId('binary-result');
-  if (!/^[01]{1,8}$/.test(input)) {
-    result.textContent = 'Gib eine bis acht Stellen mit 0 und 1 ein.';
+  const input = updateBinaryTable();
+  if (!input) {
+    binaryResult.textContent = 'Gib eine bis acht Stellen mit 0 und 1 ein.';
     return;
   }
   const sum = binarySum(input);
   byte.set(input.padStart(8, '0'));
-  result.textContent = input + '₂ = ' + (sum.includes('+') ? sum + ' = ' : '') + parseInt(input, 2) + '₁₀';
+  binaryResult.textContent = input + '₂ = ' + (sum.includes('+') ? sum + ' = ' : '') + parseInt(input, 2) + '₁₀';
 });
 
 submit('ascii-encode', () => {
