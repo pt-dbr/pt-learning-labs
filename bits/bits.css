@@ -52,6 +52,13 @@ button:hover { border-color: var(--accent); }
 .training { margin-block: 1rem; padding: 1rem; border: 1px solid #e9bf8070; border-radius: .7rem; background: #20262c; }
 .training-prompt { color: var(--accent); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
 .training-feedback { min-height: 1.5em; margin-block: .4rem; }
+.conversion-experiments { grid-template-columns: minmax(0, 1fr); }
+.place-value-wrap { overflow-x: auto; }
+.lab .place-value-table { width: min(100%, 32rem); margin-bottom: .35rem; table-layout: fixed; }
+.place-value-table caption { text-align: start; font-weight: 700; margin-bottom: .3rem; }
+.lab .place-value-table th, .lab .place-value-table td { padding: .35rem .1rem; text-align: center; }
+.place-value-table .first-remainder { background: var(--accent); color: var(--bg); font-weight: 750; }
+.remainder-pointer, #remainder-direction { color: var(--accent); font-weight: 650; }
 .light-board { margin-top: 1rem; padding: 1rem; border: .35rem solid #8c7353; border-radius: .5rem; background: #203633; color: #fffdf4; }
 .light-board h3 { color: #ffe0a4; }
 .light-board p { font-family: "Segoe Print", "Comic Sans MS", system-ui, sans-serif; font-size: clamp(1rem, 2.4vw, 1.25rem); line-height: 1.65; }

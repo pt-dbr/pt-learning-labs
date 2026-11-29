@@ -6,8 +6,8 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=8">
-  <script src="bits.js?v=3" defer></script>
+  <link rel="stylesheet" href="bits.css?v=9">
+  <script src="bits.js?v=4" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
 <body>
@@ -213,13 +213,21 @@
         <div class="switches byte" id="byte" role="group" aria-label="Acht Bits mit Stellenwerten"></div>
         <output class="readout" id="byte-value" aria-live="polite">00000000₂ = 0₁₀</output>
       </div>
-      <div class="experiments">
+      <div class="experiments conversion-experiments">
         <form id="decimal-form" class="experiment">
           <h3>Dezimal → Binär</h3>
           <label for="decimal">Ganze Zahl von 0 bis 255</label>
           <div class="controls"><input id="decimal" type="text" inputmode="numeric" maxlength="3" value="13" required><button type="submit">Darstellen</button></div>
           <p id="decimal-result" aria-live="polite"></p>
           <ol id="division"></ol>
+          <div class="place-value-wrap">
+            <table class="place-value-table">
+              <caption>Stellenwerttabelle</caption>
+              <thead><tr><th scope="col">128</th><th scope="col">64</th><th scope="col">32</th><th scope="col">16</th><th scope="col">8</th><th scope="col">4</th><th scope="col">2</th><th scope="col" class="first-remainder">1</th></tr></thead>
+              <tbody id="place-value-bits"><tr><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="first-remainder">–</td></tr></tbody>
+            </table>
+          </div>
+          <p id="remainder-direction" hidden>← Trage die Reste in Rechenreihenfolge von hinten nach vorn ein. Beginne rechts beim Stellenwert 1.</p>
         </form>
         <form id="binary-form" class="experiment">
           <h3>Binär → Dezimal</h3>
@@ -232,7 +240,8 @@
         <p>Eine Zweierpotenz ist ein Stellenwert wie 1, 2, 4 oder 8.</p>
         <p>Ganz rechts steht 2⁰ = 1.</p>
         <p>Bei der Division durch 2 ist der Rest immer 0 oder 1.</p>
-        <p>Lies die Reste von unten nach oben, um die Binärzahl zu erhalten.</p>
+        <p>Trage den ersten Rest ganz rechts beim Stellenwert 1 ein.</p>
+        <p>Trage die weiteren Reste der Reihe nach jeweils eine Stelle weiter links ein.</p>
         <p>Führende Nullen verändern den Wert einer Binärzahl nicht.</p>
       </details>
       <section class="training" data-practice="zahlen">

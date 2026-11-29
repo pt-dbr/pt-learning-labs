@@ -130,22 +130,38 @@ submit('decimal-form', () => {
   const value = Number(input);
   const result = byId('decimal-result');
   const division = byId('division');
+  const cells = [...byId('place-value-bits').querySelectorAll('td')];
+  const direction = byId('remainder-direction');
   division.replaceChildren();
+  cells.forEach(cell => { cell.textContent = '–'; });
+  direction.hidden = true;
   if (!/^\d{1,3}$/.test(input) || value > 255) {
     result.textContent = 'Gib eine ganze Zahl von 0 bis 255 ein.';
     return;
   }
   const pattern = bitsOf(value);
   byte.set(pattern);
-  result.textContent = value + '₁₀ = ' + pattern + '₂. Lies die Reste von unten nach oben.';
+  result.textContent = value + '₁₀ = ' + pattern + '₂';
+  direction.hidden = false;
   let remainder = value;
+  let position = cells.length - 1;
   do {
     const quotient = Math.floor(remainder / 2);
+    const bit = remainder % 2;
     const step = document.createElement('li');
-    step.textContent = remainder + ' : 2 = ' + quotient + ', Rest ' + (remainder % 2);
+    step.textContent = remainder + ' : 2 = ' + quotient + ', Rest ' + bit;
+    if (position === cells.length - 1) {
+      const pointer = document.createElement('span');
+      pointer.className = 'remainder-pointer';
+      pointer.textContent = ' → ganz rechts zum Stellenwert 1';
+      step.append(pointer);
+    }
     division.append(step);
+    cells[position].textContent = bit;
+    position -= 1;
     remainder = quotient;
   } while (remainder > 0);
+  cells.slice(0, position + 1).forEach(cell => { cell.textContent = '0'; });
 });
 submit('binary-form', () => {
   const input = byId('binary').value.trim();
