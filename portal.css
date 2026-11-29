@@ -34,7 +34,7 @@ svg { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColo
   background: linear-gradient(90deg, transparent 23%, #10161b72 47%, #10161bcc 76%, #10161b92), url("assets/fachraum.jpg") center 54% / cover no-repeat, #1a242b;
   border-bottom: 1px solid #ffffff19;
 }
-.hero-copy { margin-inline-start: 48%; padding: 2rem clamp(1rem, 4vw, 4rem) 2rem 0; }
+.hero-copy { margin-inline-start: 53%; padding: 2rem clamp(1rem, 4vw, 4rem) 2rem 0; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(2.05rem, 4vw, 3.8rem); font-weight: 400; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
 .hero p { font-size: clamp(1.03rem, 1.6vw, 1.4rem); margin-top: .85rem; color: #f2f0eb; }
