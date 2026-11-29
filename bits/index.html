@@ -6,7 +6,7 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=10">
+  <link rel="stylesheet" href="bits.css?v=11">
   <script src="bits.js?v=4" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
@@ -260,6 +260,21 @@
         <p>Im Binärsystem steht ganz rechts <strong>2⁰ = 1</strong>.</p>
         <p>Nach links verdoppelt sich jeder <strong>Stellenwert</strong>.</p>
         <p>Bei einer <strong>1</strong> zählt der Stellenwert mit, bei einer <strong>0</strong> nicht.</p>
+        <div class="board-example">
+          <table class="board-example-table">
+            <caption>Beispiel für 13</caption>
+            <thead>
+              <tr>
+                <th scope="col">2<sup>7</sup> = 128</th><th scope="col">2<sup>6</sup> = 64</th>
+                <th scope="col">2<sup>5</sup> = 32</th><th scope="col">2<sup>4</sup> = 16</th>
+                <th scope="col">2<sup>3</sup> = 8</th><th scope="col">2<sup>2</sup> = 4</th>
+                <th scope="col">2<sup>1</sup> = 2</th><th scope="col">2<sup>0</sup> = 1</th>
+              </tr>
+            </thead>
+            <tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td class="board-bit-on">1</td><td class="board-bit-on">1</td><td>0</td><td class="board-bit-on">1</td></tr></tbody>
+          </table>
+          <div class="board-arrow" aria-hidden="true"></div>
+        </div>
         <p>Beim Teilen durch 2 trägst du den <strong>ersten Rest ganz rechts</strong> ein.</p>
         <p>Jeder weitere Rest kommt eine Stelle weiter nach links.</p>
       </aside>
