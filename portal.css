@@ -19,14 +19,6 @@ svg { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColo
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .skip:focus { position: absolute; z-index: 2; background: var(--bg); padding: .7rem 1rem; margin: .5rem; }
-.site-header { display: flex; justify-content: space-between; gap: 1rem 2rem; align-items: center; padding: .35rem clamp(1rem, 3vw, 3rem); border-bottom: 1px solid #ffffff14; background: #151b21; }
-.brand { display: inline-flex; gap: .65rem; align-items: center; flex: none; }
-.brand img { object-fit: contain; }
-.brand strong { display: block; font-size: clamp(1.15rem, 2vw, 1.62rem); line-height: 1.15; letter-spacing: -.03em; }
-.brand small { display: block; color: var(--muted); margin-top: .2rem; font-size: .86rem; }
-.site-header nav { display: flex; gap: clamp(.65rem, 1.6vw, 1.7rem); flex-wrap: wrap; }
-.site-header nav a { display: flex; align-items: center; gap: .45rem; padding: .65rem .28rem; border-bottom: 2px solid transparent; }
-.site-header nav a:hover, .site-header [aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 .hero {
   min-height: clamp(19rem, 25vw, 26rem);
   display: grid;
@@ -89,14 +81,11 @@ details p { padding: .3rem 0 .6rem; }
 .easter-copy small { color: var(--muted); margin-top: .45rem; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .8rem clamp(1rem, 3vw, 3rem) 1.5rem; color: var(--muted); }
 @media (min-width: 58.01rem) {
-  .site-header, .hero {
+  .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 37.5rem);
-    padding-inline: clamp(1rem, 3vw, 3rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--pt-nav-width));
+    padding-inline: var(--pt-header-inset);
   }
-  .site-header .brand { justify-self: start; }
-  .site-header nav { justify-content: space-between; gap: .65rem; }
-  .site-header nav a:first-child { padding-inline-start: 0; }
   .hero-copy { grid-column: 2; margin-inline-start: 0; padding-inline-end: 0; }
 }
 @media (max-width: 76rem) {
@@ -104,14 +93,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   .tile { min-height: 7rem; }
 }
 @media (max-width: 58rem) {
-  .site-header { flex-direction: column; align-items: flex-start; gap: .15rem; }
   .columns { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .quick { grid-template-columns: repeat(4, 1fr); }
   .quick h2 { grid-column: 1 / -1; }
 }
 @media (max-width: 39rem) {
-  .site-header nav { column-gap: .65rem; row-gap: 0; font-size: .9rem; }
   .hero { align-items: end; background-image: linear-gradient(0deg, #10161bf7, #10161b45 75%), url("assets/fachraum.jpg"); background-position: 33% center; }
   .hero-copy { margin: 0; padding: 1.4rem; }
   .tiles, .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }

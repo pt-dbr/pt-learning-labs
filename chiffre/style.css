@@ -200,3 +200,6 @@ footer { padding:1.4rem 0; text-align:center; color:#304651; font-size:.88rem; }
 #affine-experiment-result p { margin:.45rem 0; }
 
 
+/* Portalrahmen um die petrolfarbenen Versuchsflächen. */
+:root, body { background: #11171d; }
+.intro p, footer { color: #d9e5e5; }

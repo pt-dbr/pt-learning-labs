@@ -199,3 +199,13 @@ button.danger:hover { background: #7b2a33; }
 }
 
 
+/* Portalrahmen um die hellen Versuchsflächen des KI-Labors. */
+:root { --lab-header-height: 0px; background: #11171d; }
+body { background: #11171d; }
+.lab-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: 1rem; }
+#main > .hero { color: #f1f3f4; }
+#main > .hero h1 { text-shadow: none; }
+#main > .hero strong { color: #a8d9d2; }
+#main > section:not(.panel):not(.hero):not(.faceplate):not(.expert) > h2 { color: #f1f3f4; }
+#main > .status, #main > .expert > #expert-status, .privacy { color: #b9c2c9; }
+.expert > .controls { padding: .5rem; }
