@@ -52,6 +52,10 @@ button:hover { border-color: var(--accent); }
 .training { margin-block: 1rem; padding: 1rem; border: 1px solid #e9bf8070; border-radius: .7rem; background: #20262c; }
 .training-prompt { color: var(--accent); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
 .training-feedback { min-height: 1.5em; margin-block: .4rem; }
+.light-task-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: .8rem; margin-block: 1rem; }
+.light-task-layout .training, .light-task-layout > .mission { margin-block-start: 0; }
+.light-task-layout .training { margin-block-end: .75rem; }
+@media (max-width: 48rem) { .light-task-layout { grid-template-columns: minmax(0, 1fr); } }
 .training-answer { display: block; }
 .signal-log { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0 !important; }
 .signal-log li { font-family: ui-monospace, monospace; margin: 0 !important; border: 1px solid var(--border); padding: .15rem .4rem; border-radius: .25rem; }

@@ -6,7 +6,7 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=4">
-  <link rel="stylesheet" href="bits.css?v=6">
+  <link rel="stylesheet" href="bits.css?v=7">
   <script src="bits.js?v=3" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
 </head>
@@ -45,46 +45,6 @@
       <p>Bei einer einfachen Lampe schließt ein Schalter den Stromkreis.</p>
       <p>Strom fließt und die Lampe leuchtet.</p>
       <p>Ist der Stromkreis offen, bleibt die Lampe aus.</p>
-      <aside class="mission" aria-labelledby="licht-hilfen-titel">
-        <h3 id="licht-hilfen-titel">Freiwillige Hilfen</h3>
-        <details>
-          <summary>Schritt für Schritt · „Hallo“ senden</summary>
-          <ol>
-            <li>Schau in die Code-Tabelle.</li>
-            <li>Suche das Wort „Hallo“.</li>
-            <li>Lies den Code <strong>0&nbsp;0&nbsp;1</strong> von links nach rechts.</li>
-            <li>Lass die linke Lampe aus.</li>
-            <li>Lass die mittlere Lampe aus.</li>
-            <li>Schalte die rechte Lampe an.</li>
-            <li>Drücke auf „Muster senden“.</li>
-            <li>Vergleiche das empfangene Muster mit dem Code für „Hallo“.</li>
-          </ol>
-        </details>
-        <details>
-          <summary>Wörter und Satzanfänge</summary>
-          <p><strong>Bit:</strong> Eine Stelle im Muster hat den Wert 0 oder 1.</p>
-          <p><strong>Muster:</strong> Die Folge der Nullen und Einsen von links nach rechts.</p>
-          <p><strong>Code-Tabelle:</strong> Dort steht, was ein Muster bedeutet.</p>
-          <ul>
-            <li>„Meine linke Lampe ist …“</li>
-            <li>„Ich empfange das Muster …“</li>
-            <li>„In unserer Tabelle bedeutet das …“</li>
-          </ul>
-        </details>
-        <details>
-          <summary>Ein Tipp für vier bis acht Lampen</summary>
-          <p>Lies immer bei der ersten Lampe links los.</p>
-          <p>Zeige beim Lesen nacheinander auf jede Lampe.</p>
-          <p>Schreibe für jede Lampe genau eine 0 oder 1 auf.</p>
-          <p>Schreibe die Nullen am Anfang mit auf.</p>
-        </details>
-        <details>
-          <summary>Meine Lernpause</summary>
-          <p>Lass das Licht-Lab geöffnet.</p>
-          <p>Schau kurz vom Bildschirm weg.</p>
-          <p>Lies danach nur den nächsten Schritt.</p>
-        </details>
-      </aside>
       <div class="bench">
         <div>
           <h3>Sendestation</h3>
@@ -147,18 +107,62 @@
           <p class="bit-picture-note">Die 0 beschreibt die Spannung an einer Stelle im Computer. Andere Teile können dabei weiterlaufen.</p>
         </div>
       </details>
-      <section class="training" data-practice="licht">
-        <h3>Mission · Sendebefehl</h3>
-        <p>Stelle das gesuchte Lampenmuster ein.</p>
-        <p>Drücke danach auf „Muster senden“.</p>
-        <p class="training-prompt"></p>
-        <p class="training-feedback" role="status"></p>
-        <button class="training-next" type="button">Nächster Auftrag</button>
-      </section>
-      <aside class="mission"><h3>Forscherauftrag · Eine geheime Vereinbarung</h3>
-        <ol><li>Vereinbart zu zweit eine Bedeutung für vier Lampenmuster.</li><li>Sendet euch abwechselnd eine Nachricht.</li><li>Tauscht die Bedeutung zweier Muster und beobachtet, was beim Empfangen passiert.</li></ol>
-        <p><strong>Transfer:</strong> Warum müssen Sender und Empfänger dieselbe Code-Tabelle kennen?</p>
-      </aside>
+      <div class="light-task-layout">
+        <div>
+          <section class="training" data-practice="licht">
+            <h3>Mission · Sendebefehl</h3>
+            <p>Stelle das gesuchte Lampenmuster ein.</p>
+            <p>Drücke danach auf „Muster senden“.</p>
+            <p class="training-prompt"></p>
+            <p class="training-feedback" role="status"></p>
+            <button class="training-next" type="button">Nächster Auftrag</button>
+          </section>
+          <aside class="mission"><h3>Forscherauftrag · Eine geheime Vereinbarung</h3>
+            <ol><li>Vereinbart zu zweit eine Bedeutung für vier Lampenmuster.</li><li>Sendet euch abwechselnd eine Nachricht.</li><li>Tauscht die Bedeutung zweier Muster und beobachtet, was beim Empfangen passiert.</li></ol>
+            <p><strong>Transfer:</strong> Warum müssen Sender und Empfänger dieselbe Code-Tabelle kennen?</p>
+          </aside>
+        </div>
+        <aside class="mission" aria-labelledby="licht-hilfen-titel">
+          <h3 id="licht-hilfen-titel">Freiwillige Hilfen</h3>
+          <details>
+            <summary>Schritt für Schritt · „Hallo“ senden</summary>
+            <ol>
+              <li>Schau in die Code-Tabelle.</li>
+              <li>Suche das Wort „Hallo“.</li>
+              <li>Lies den Code <strong>0&nbsp;0&nbsp;1</strong> von links nach rechts.</li>
+              <li>Lass die linke Lampe aus.</li>
+              <li>Lass die mittlere Lampe aus.</li>
+              <li>Schalte die rechte Lampe an.</li>
+              <li>Drücke auf „Muster senden“.</li>
+              <li>Vergleiche das empfangene Muster mit dem Code für „Hallo“.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>Wörter und Satzanfänge</summary>
+            <p><strong>Bit:</strong> Eine Stelle im Muster hat den Wert 0 oder 1.</p>
+            <p><strong>Muster:</strong> Die Folge der Nullen und Einsen von links nach rechts.</p>
+            <p><strong>Code-Tabelle:</strong> Dort steht, was ein Muster bedeutet.</p>
+            <ul>
+              <li>„Meine linke Lampe ist …“</li>
+              <li>„Ich empfange das Muster …“</li>
+              <li>„In unserer Tabelle bedeutet das …“</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Ein Tipp für vier bis acht Lampen</summary>
+            <p>Lies immer bei der ersten Lampe links los.</p>
+            <p>Zeige beim Lesen nacheinander auf jede Lampe.</p>
+            <p>Schreibe für jede Lampe genau eine 0 oder 1 auf.</p>
+            <p>Schreibe die Nullen am Anfang mit auf.</p>
+          </details>
+          <details>
+            <summary>Meine Lernpause</summary>
+            <p>Lass das Licht-Lab geöffnet.</p>
+            <p>Schau kurz vom Bildschirm weg.</p>
+            <p>Lies danach nur den nächsten Schritt.</p>
+          </details>
+        </aside>
+      </div>
       <section class="training" aria-labelledby="code-lab-title">
         <h3 id="code-lab-title">Forscherauftrag · Vom Lampencode zum Byte</h3>
         <ol>
@@ -338,6 +342,7 @@
   <footer><span>PT-Learning-Labs · eine Lernwelt für alle</span><a href="../index.html">Zum Portal</a></footer>
 </body>
 </html>
+
 
 
 
