@@ -6,24 +6,24 @@
   <title>Bits &amp; Binärzahlen · PT-Learning-Labs</title>
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css">
-  <link rel="stylesheet" href="bits.css">
-  <script src="bits.js" defer></script>
+  <link rel="stylesheet" href="bits.css?v=3">
+  <script src="bits.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
   <header class="site-header">
     <div class="brand"><img src="../assets/pt-wabe.png" width="58" height="58" alt="PT"><span><strong>Learning-Labs</strong><small>Informatik</small></span></div>
-    <nav aria-label="Seitennavigation"><a href="../index.html">Zum Portal</a><a href="#forscherblatt">Forscherblatt</a></nav>
+    <nav aria-label="Seitennavigation"><a href="../index.html">Zum Portal</a><a href="#werkstatt">Laborübersicht</a></nav>
   </header>
   <main class="lab" id="inhalt" tabindex="-1">
-    <div class="lab-intro">
+    <div class="lab-intro" id="werkstatt">
       <h1>Bits &amp; Binärzahlen</h1>
       <p>Schalte Lampen. Verschicke Zeichen. Entschlüssele Farben.</p>
-      <nav class="lab-nav" aria-label="Experimente">
-        <a class="button" href="#licht">Klasse 5–6 · Lichtsignale</a>
-        <a class="button" href="#zahlen">Klasse 7 · Binärzahlen</a>
-        <a class="button" href="#ascii">Klasse 7 · ASCII</a>
-        <a class="button" href="#farben">Klasse 8–9 · Hex-Farben</a>
+      <nav class="lab-nav" aria-label="Werkstatt auswählen">
+        <a class="workshop-card" href="#licht"><span>Klasse 5–6</span><strong>Lichtwerkstatt</strong><small>Schalte Lampen und entschlüssle eine Nachricht.</small></a>
+        <a class="workshop-card" href="#zahlen"><span>Klasse 7</span><strong>Zahlenwerkstatt</strong><small>Baue ein Byte und knacke den Stellenwert.</small></a>
+        <a class="workshop-card" href="#ascii"><span>Klasse 7</span><strong>Zeichenwerkstatt</strong><small>Spüre Buchstaben in acht Bits auf.</small></a>
+        <a class="workshop-card" href="#farben"><span>Klasse 8–9</span><strong>Farbwerkstatt</strong><small>Mische Licht und rekonstruiere einen Farbcode.</small></a>
       </nav>
     </div>
     <noscript>Aktiviere JavaScript, um die Experimente zu bedienen. Erklärungen und Forscherblatt stehen auch ohne JavaScript bereit.</noscript>
@@ -44,7 +44,7 @@
         <div>
           <h3>Empfangsstation</h3>
           <div class="switches" id="receiver" aria-hidden="true"></div>
-          <p id="received" role="status">Noch kein Muster empfangen.</p>
+          <p id="received" role="status">Noch kein Muster empfangen.</p><ol class="signal-log" id="signal-log" aria-label="Empfangene Signale"></ol>
           <p>Der Empfänger sieht das Muster erst nach dem Senden.</p>
         </div>
       </div>
@@ -61,10 +61,56 @@
         <p>Digitale Schaltungen lesen oft eine niedrige Spannung als 0 und eine hohe Spannung als 1.</p>
         <p>Die 0 bedeutet dabei nicht, dass im ganzen Computer kein Strom fließt.</p>
       </details>
+      <section class="training" data-practice="licht">
+        <h3>Mission · Sendebefehl</h3>
+        <p>Stelle das gesuchte Lampenmuster ein.</p>
+        <p>Drücke danach auf „Muster senden“.</p>
+        <p class="training-prompt"></p>
+        <p class="training-feedback" role="status"></p>
+        <button class="training-next" type="button">Nächster Auftrag</button>
+      </section>
       <aside class="mission"><h3>Forscherauftrag · Eine geheime Vereinbarung</h3>
         <ol><li>Vereinbart zu zweit eine Bedeutung für vier Lampenmuster.</li><li>Sendet euch abwechselnd eine Nachricht.</li><li>Tauscht die Bedeutung zweier Muster und beobachtet, was beim Empfangen passiert.</li></ol>
         <p><strong>Transfer:</strong> Warum müssen Sender und Empfänger dieselbe Code-Tabelle kennen?</p>
       </aside>
+      <section class="training" aria-labelledby="code-lab-title">
+        <h3 id="code-lab-title">Forscherauftrag · Vom Lampencode zum Byte</h3>
+        <ol>
+          <li>Starte mit vier Lampen.</li>
+          <li>Schalte ein Muster und schreib die Nullen und Einsen von links nach rechts in die Kästchen auf dem Forscherblatt.</li>
+          <li>Schreib ein Wort oder eine Bedeutung neben das Muster.</li>
+          <li>Sende ein paar deiner Muster und lass sie mit deiner Tabelle entschlüsseln.</li>
+          <li>Wähle fünf bis acht Lampen und zeichne auf eigenem Papier eine neue Tabelle.</li>
+        </ol>
+        <p><strong>Forscherfrage:</strong> Wie verändert sich die Anzahl der möglichen Muster, wenn eine Lampe dazukommt?</p>
+        <div class="bench">
+          <div>
+            <label for="code-lamp-count">Anzahl der Lampen</label>
+            <select id="code-lamp-count">
+              <option value="4">4 Lampen</option>
+              <option value="5">5 Lampen</option>
+              <option value="6">6 Lampen</option>
+              <option value="7">7 Lampen</option>
+              <option value="8">8 Lampen · 1 Byte</option>
+            </select>
+            <div class="switches code-switches" id="code-sender" role="group" aria-label="Schalter für den eigenen Lampencode"></div>
+            <output class="readout" id="code-pattern" aria-live="polite">0000</output>
+            <div class="controls">
+              <button type="button" id="send-code">Eigenes Muster senden</button>
+              <button type="button" id="reset-code">Muster zurücksetzen</button>
+            </div>
+          </div>
+          <div>
+            <h3>Empfangsstation</h3>
+            <p id="code-received" role="status">Noch kein eigenes Muster empfangen.</p>
+            <ol class="signal-log" id="code-log" aria-label="Empfangene eigene Codes"></ol>
+            <p>Ein Bit steht für den Zustand einer Lampe.</p>
+            <p>Acht Bits bilden ein Byte.</p>
+            <p>Beim Wechsel der Lampenzahl startet eine neue Runde.</p>
+          </div>
+        </div>
+      </section>
+      <p class="sheet-link"><a class="button" href="forscherblatt-licht.html">Forscherblatt zu dieser Werkstatt</a></p>
     </section>
 
     <section class="panel lab-panel" id="zahlen" aria-labelledby="zahlen-titel">
@@ -99,10 +145,18 @@
         <p>Lies die Reste von unten nach oben, um die Binärzahl zu erhalten.</p>
         <p>Führende Nullen verändern den Wert einer Binärzahl nicht.</p>
       </details>
+      <section class="training" data-practice="zahlen">
+        <h3>Mission · Byte aufbauen</h3>
+        <p>Stelle den gesuchten Wert mit den acht Schaltern ein.</p>
+        <p class="training-prompt"></p>
+        <p class="training-feedback" role="status"></p>
+        <div class="controls"><button class="training-check" type="button">Byte prüfen</button><button class="training-next" type="button">Nächster Auftrag</button></div>
+      </section>
       <aside class="mission"><h3>Forscherauftrag · Verdoppeln ohne Rechner</h3>
         <ol><li>Stelle die 13 dar.</li><li>Schiebe jede eingeschaltete Stelle um einen Platz nach links.</li><li>Vergleiche den neuen Wert mit dem alten Wert.</li></ol>
         <p><strong>Transfer:</strong> Wann passt das Ergebnis beim Verschieben nicht mehr in acht Bits?</p>
       </aside>
+      <p class="sheet-link"><a class="button" href="forscherblatt-zahlen.html">Forscherblatt zu dieser Werkstatt</a></p>
     </section>
 
     <section class="panel lab-panel" id="ascii" aria-labelledby="ascii-titel">
@@ -132,10 +186,20 @@
         <p>Zeichen wie ä, ß oder Emojis gehören nicht zu Standard-ASCII.</p>
         <p>UTF-8 kann diese Zeichen mit mehreren Bytes codieren.</p>
       </details>
+      <section class="training" data-practice="ascii">
+        <h3>Mission · Nachricht aus dem Archiv</h3>
+        <p>Lies die Bitgruppen mit dem Decoder.</p>
+        <p>Trage das gefundene Wort hier ein.</p>
+        <p class="training-prompt"></p>
+        <form class="controls"><label>Gefundenes Wort <input class="training-answer" type="text" maxlength="12" autocomplete="off" required></label><button type="submit">Prüfen</button></form>
+        <p class="training-feedback" role="status"></p>
+        <button class="training-next" type="button">Nächster Auftrag</button>
+      </section>
       <aside class="mission"><h3>Forscherauftrag · Groß und klein</h3>
         <ol><li>Codiere A und a.</li><li>Vergleiche die beiden Bitfolgen.</li><li>Prüfe deine Entdeckung an B und b.</li></ol>
         <p><strong>Transfer:</strong> Warum kann derselbe Bitcode bei einer anderen Vereinbarung etwas anderes bedeuten?</p>
       </aside>
+      <p class="sheet-link"><a class="button" href="forscherblatt-ascii.html">Forscherblatt zu dieser Werkstatt</a></p>
     </section>
 
     <section class="panel lab-panel" id="farben" aria-labelledby="farben-titel">
@@ -170,26 +234,24 @@
         <p>Für Rot, Grün und Blau zusammen brauchst du also sechs Hex-Ziffern oder 24 Bits.</p>
         <p>Beispiel: 3A bedeutet 3 × 16 + 10 = 58.</p>
       </details>
+      <section class="training" data-practice="farben">
+        <h3>Mission · Farbcode rekonstruieren</h3>
+        <p>Stelle die gesuchte Farbe mit den Reglern ein oder gib den Hex-Code ein.</p>
+        <p class="training-prompt"></p>
+        <p class="training-feedback" role="status"></p>
+        <div class="controls"><button class="training-check" type="button">Farbe prüfen</button><button class="training-next" type="button">Nächster Auftrag</button></div>
+      </section>
       <aside class="mission"><h3>Forscherauftrag · Die Farben des Lichts</h3>
         <ol><li>Teste #FF0000, #00FF00 und #0000FF.</li><li>Vermute, welche Farbe #FFFF00 ergibt.</li><li>Überprüfe deine Vermutung.</li><li>Finde drei Farben, bei denen Rot, Grün und Blau gleich stark sind.</li></ol>
         <p><strong>Transfer:</strong> Warum ergibt viel rotes und grünes Licht am Monitor Gelb, während das Mischen von Malfarben anders funktioniert?</p>
       </aside>
+      <p class="sheet-link"><a class="button" href="forscherblatt-farben.html">Forscherblatt zu dieser Werkstatt</a></p>
     </section>
 
-    <section class="panel lab-panel worksheet" id="forscherblatt" aria-labelledby="blatt-titel">
-      <h2 id="blatt-titel">Forscherblatt · Bits &amp; Binärzahlen</h2>
-      <p>Wähle einen Auftrag und halte deine Beobachtung fest.</p>
-      <button id="print" type="button">Forscherblatt drucken / als PDF speichern</button>
-      <div class="worksheet-grid">
-        <article><h3>Lichtsignale · Klasse 5–6</h3><p>Wie viele verschiedene Muster sind mit drei Lampen möglich?</p><p>Zeichne alle Muster auf und entwickle einen Code für vier Nachrichten.</p></article>
-        <article><h3>Binärzahlen · Klasse 7</h3><p>Wandle 19 in Binär und 10110₂ in Dezimal um.</p><p>Erkläre, warum sich 1111₂ und 10000₂ nur um 1 unterscheiden.</p></article>
-        <article><h3>ASCII · Klasse 7</h3><p>Entschlüssele 01000001 01000010.</p><p>Erkläre, warum 00110000 im ASCII-Code das Zeichen „0“ bedeutet, als Zahl gelesen aber den Wert 48 hat.</p></article>
-        <article><h3>Hex-Farben · Klasse 8–9</h3><p>Zerlege #4080FF in seine Farbkanäle.</p><p>Wandle einen der Kanäle in Dezimal und in Binär um.</p></article>
-      </div>
-      <div class="writing"><p>Meine Vermutung</p><p>Meine Beobachtung / mein Rechenweg</p><p>Meine Erklärung</p></div>
-    </section>
   </main>
   <footer><span>PT-Learning-Labs · eine Lernwelt für alle</span><a href="../index.html">Zum Portal</a></footer>
 </body>
 </html>
+
+
 
