@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forscherblatt · Zahlen-Lab</title>
   <link rel="stylesheet" href="../portal.css">
-  <link rel="stylesheet" href="bits.css?v=2">
+  <link rel="stylesheet" href="bits.css?v=10">
   <script src="forscherblatt.js" defer></script>
 </head>
 <body class="sheet-page">
@@ -13,9 +13,73 @@
     <div class="sheet-actions"><a class="button" href="index.html#zahlen">Zum Lab</a><button type="button" id="print-sheet">Dieses Blatt drucken / als PDF speichern</button></div>
     <header><p>PT-Learning-Labs · Klasse 7</p><h1>Zahlen-Lab</h1><p>Forscherfrage: Wie bestimmen Zweierpotenzen den Wert einer Bitfolge?</p></header>
     <div class="sheet-tasks">
-      <article><h2>1. Stellenwerte finden</h2><p>Notiere die Stellenwerte von 2⁰ bis 2⁷.</p><p>Erkläre, warum der erste Stellenwert 1 ist.</p><div class='answer-space' aria-hidden='true'></div></article>
-      <article><h2>2. Binär → Dezimal</h2><p>Wandle 00010110₂ und 10100101₂ in Dezimalzahlen um.</p><p>Schreibe die Summe der aktiven Stellenwerte dazu.</p><div class='answer-space' aria-hidden='true'></div></article>
-      <article><h2>3. Dezimal → Binär</h2><p>Wandle 19 und 42 in Binärzahlen um.</p><p>Notiere bei einer Zahl die Divisionen und Reste.</p><div class='answer-space' aria-hidden='true'></div></article>
+      <article>
+        <h2>1. Zweierpotenzen ausschreiben</h2>
+        <p>Schreibe die Rechnung aus und trage das Ergebnis ein.</p>
+        <p>Erkläre bei 2<sup>0</sup> im mittleren Feld kurz, warum der Stellenwert 1 ist.</p>
+        <table class="number-sheet-table power-table">
+          <thead><tr><th scope="col">Zweierpotenz</th><th scope="col">Ausgeschrieben</th><th scope="col">Ergebnis</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">2<sup>0</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>1</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>2</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>3</sup></th><td>2 · 2 · 2</td><td>8</td></tr>
+          <tr><th scope="row">2<sup>4</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>5</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>6</sup></th><td></td><td></td></tr>
+          <tr><th scope="row">2<sup>7</sup></th><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article>
+        <h2>2. Binär → Dezimal</h2>
+        <p>Übertrage deine Stellenwerte aus Aufgabe 1 und trage die Bits ein.</p>
+        <p>Addiere die Stellenwerte, bei denen eine 1 steht.</p>
+        <table class="number-sheet-table task-value-table">
+          <caption>a) 00010110₂</caption>
+          <thead><tr><th scope="col">Stelle</th><th scope="col">2<sup>7</sup></th><th scope="col">2<sup>6</sup></th><th scope="col">2<sup>5</sup></th><th scope="col">2<sup>4</sup></th><th scope="col">2<sup>3</sup></th><th scope="col">2<sup>2</sup></th><th scope="col">2<sup>1</sup></th><th scope="col">2<sup>0</sup></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wert</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">Bit</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p>Summe: <span class="calculation-line" aria-hidden="true"></span></p>
+        <table class="number-sheet-table task-value-table">
+          <caption>b) 10100101₂</caption>
+          <thead><tr><th scope="col">Stelle</th><th scope="col">2<sup>7</sup></th><th scope="col">2<sup>6</sup></th><th scope="col">2<sup>5</sup></th><th scope="col">2<sup>4</sup></th><th scope="col">2<sup>3</sup></th><th scope="col">2<sup>2</sup></th><th scope="col">2<sup>1</sup></th><th scope="col">2<sup>0</sup></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wert</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">Bit</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p>Summe: <span class="calculation-line" aria-hidden="true"></span></p>
+      </article>
+      <article class="number-sheet-new-page">
+        <h2>3. Dezimal → Binär</h2>
+        <p>Teile wiederholt durch 2 und notiere die Reste.</p>
+        <p>Trage den ersten Rest ganz rechts ein.</p>
+        <p>Schreibe jeden weiteren Rest eine Stelle weiter links.</p>
+        <table class="number-sheet-table task-value-table">
+          <caption>a) 19₁₀</caption>
+          <thead><tr><th scope="col">Stelle</th><th scope="col">2<sup>7</sup></th><th scope="col">2<sup>6</sup></th><th scope="col">2<sup>5</sup></th><th scope="col">2<sup>4</sup></th><th scope="col">2<sup>3</sup></th><th scope="col">2<sup>2</sup></th><th scope="col">2<sup>1</sup></th><th scope="col">2<sup>0</sup></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wert</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">Bit</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p>Divisionen und Reste</p>
+        <div class="answer-space conversion-work" aria-hidden="true"></div>
+        <table class="number-sheet-table task-value-table">
+          <caption>b) 42₁₀</caption>
+          <thead><tr><th scope="col">Stelle</th><th scope="col">2<sup>7</sup></th><th scope="col">2<sup>6</sup></th><th scope="col">2<sup>5</sup></th><th scope="col">2<sup>4</sup></th><th scope="col">2<sup>3</sup></th><th scope="col">2<sup>2</sup></th><th scope="col">2<sup>1</sup></th><th scope="col">2<sup>0</sup></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Wert</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">Bit</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p>Divisionen und Reste</p>
+        <div class="answer-space conversion-work" aria-hidden="true"></div>
+      </article>
       <article><h2>4. Übertragen</h2><p>Verschiebe die Bits der 13 um eine Stelle nach links.</p><p>Erkläre die Wirkung und nenne einen Wert, bei dem acht Bits nicht mehr reichen.</p><div class='answer-space' aria-hidden='true'></div></article>
     </div>
   </main>

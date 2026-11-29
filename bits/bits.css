@@ -53,6 +53,20 @@ button:hover { border-color: var(--accent); }
 .training-prompt { color: var(--accent); font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
 .training-feedback { min-height: 1.5em; margin-block: .4rem; }
 .conversion-experiments { grid-template-columns: minmax(0, 1fr); }
+.number-sheet-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-block: .4rem; }
+.number-sheet-table caption { text-align: start; font-weight: 700; padding-bottom: .2rem; }
+.number-sheet-table th, .number-sheet-table td { border: 1px solid #77838b; padding: .2rem; text-align: center; }
+.number-sheet-table td { height: 1.65rem; }
+.power-table th:first-child, .power-table th:last-child { width: 26%; }
+.task-value-table th:first-child { width: 18%; }
+.calculation-line { display: inline-block; vertical-align: baseline; width: 74%; border-bottom: 1px solid #77838b; }
+.conversion-work { min-height: 6rem; }
+@media print {
+  .number-sheet-new-page { break-before: page; }
+  .number-sheet-table td { height: 6mm; }
+  .number-sheet-table th, .number-sheet-table td { padding: .12rem; }
+  .conversion-work { min-height: 27mm; }
+}
 .place-value-wrap { overflow-x: auto; }
 .lab .place-value-table { width: min(100%, 32rem); margin-bottom: .35rem; table-layout: fixed; }
 .place-value-table caption { text-align: start; font-weight: 700; margin-bottom: .3rem; }
