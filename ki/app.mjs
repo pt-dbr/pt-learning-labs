@@ -113,26 +113,45 @@ function modeSelector() {
 const helpByMode = {
   a: {
     words: ['Eine Kategorie ist ein Name für ähnliche Dinge, zum Beispiel „Stifte“.', 'Trainingsdaten sind Beispiele, aus denen die KI lernt.'],
+    starters: ['„Ich vermute, dass die KI …“', '„Beim neuen Foto hat die KI … gewählt.“'],
+    hint: 'Teste mit einem Foto, das du beim Training noch nicht benutzt hast.',
     steps: ['Sammle Fotos von zwei Arten von Gegenständen.', 'Gib jeder Art einen Namen.', 'Trainiere die KI.', 'Wähle ein neues Foto aus.', 'Prüfe, welchen Namen die KI auswählt.'],
   },
   b: {
     words: ['Ein Merkmal ist eine Eigenschaft, zum Beispiel die Farbe oder Form eines Gegenstands.'],
+    starters: ['„In dieser Gruppe liegen …“', '„Diese Bilder haben gemeinsam, dass …“'],
+    hint: 'Schau zuerst nur auf eine Gruppe und suche dort eine Gemeinsamkeit.',
     steps: ['Sammle verschiedene Fotos.', 'Wähle die Anzahl der Gruppen.', 'Lass die KI die Fotos gruppieren.', 'Vergleiche die Fotos in einer Gruppe.'],
   },
   c: {
     words: ['Ein Entscheidungsbaum ist eine Folge von Fragen.', 'Die Antworten bestimmen, welchen Weg du nimmst.'],
+    starters: ['„Meine erste Frage lautet …“', '„Bei der Antwort Ja geht es weiter zu …“'],
+    hint: 'Prüfe, ob deine Frage eindeutig mit Ja oder Nein beantwortet werden kann.',
     steps: ['Beginne mit einer Ja-Nein-Frage.', 'Ergänze den Ja-Zweig.', 'Ergänze den Nein-Zweig.', 'Teste deinen Baum mit einem Beispiel für jeden Zweig.'],
   },
 };
 
+const researchSheets = {
+  a: ['Überwachtes Lernen', 'forscherblatt-a.html'],
+  b: ['Unüberwachtes Lernen', 'forscherblatt-b.html'],
+  c: ['Expertensystem', 'forscherblatt-c.html'],
+};
+
+function researchLink(mode) {
+  const [title, file] = researchSheets[mode];
+  return '<a class="research-link" href="' + file +
+    '" target="_blank" rel="noopener noreferrer">Forscherblatt · ' + title + ' <small>(neuer Tab)</small></a>';
+}
+
 function learningHelp(mode) {
-  const { words, steps } = helpByMode[mode];
-  return '<section class="learning-help" aria-labelledby="learning-help"><h2 id="learning-help">Freiwillige Hilfen</h2>' +
+  const { words, steps, starters, hint } = helpByMode[mode];
+  return '<section class="panel learning-help" aria-labelledby="learning-help"><h2 id="learning-help">Freiwillige Hilfen</h2>' +
     '<details><summary>Sprachhilfe und Satzanfänge</summary>' +
     words.map(word => '<p>' + word + '</p>').join('') +
-    '<ul><li>„Ich vermute, dass …“</li><li>„Ich habe beobachtet, dass …“</li><li>„Ein möglicher Grund ist …“</li></ul></details>' +
+    '<ul>' + starters.map(starter => '<li>' + starter + '</li>').join('') + '</ul></details>' +
     '<details><summary>Schritt für Schritt</summary><ol>' +
     steps.map(step => '<li>' + step + '</li>').join('') + '</ol></details>' +
+    '<details><summary>Ein Tipp, wenn du feststeckst</summary><p>' + hint + '</p></details>' +
     '<details><summary>Meine Lernpause</summary><p>Lege das Gerät kurz zur Seite, wenn du eine Pause möchtest.</p><p>Lass den Labortab geöffnet.</p><p>Danach kannst du hier weiterarbeiten.</p></details></section>';
 }
 
@@ -149,10 +168,12 @@ function render() {
       '<button type="button" class="mode mode-b" data-view="b"><span class="key-top" aria-hidden="true"><span class="key-letter">B</span><span class="key-icon cluster-icon"><i></i><i></i><i></i></span></span><b>Unüberwachtes Lernen</b>' +
       'Die KI entdeckt Gemeinsamkeiten selbst.<small>Sammle Fotos und vergleiche, wie die KI sie gruppiert.</small></button>' +
       '<button type="button" class="mode mode-c" data-view="c"><span class="key-top" aria-hidden="true"><span class="key-letter">C</span><span class="key-icon">⌘</span></span><b>Expertensystem</b>Klasse 8<small>Baue einen Entscheidungsbaum und teste deine Ja-Nein-Regeln.</small></button></div>' +
-      modeSelector() + '</section>'
+      modeSelector() + '</section><section class="panel"><h2>Forscherblätter</h2><div class="actions">' +
+      Object.keys(researchSheets).map(researchLink).join('') + '</div></section>'
     : view === 'c'
     ? '<div class="mode-head"><div class="mode-tools"><button type="button" data-view="home">Zur Startseite</button>' +
-      modeSelector() + '</div><h1>C · Expertensystem</h1><p>Klasse 8 · Entscheidungsbäume bauen und testen</p></div>' +
+      modeSelector() + '</div><h1>C · Expertensystem</h1><p>Klasse 8 · Entscheidungsbäume bauen und testen</p>' + researchLink('c') + '</div>' +
+      learningHelp('c') +
       '<section id="expert" class="expert">' + `<nav class="controls" aria-label="Modus">
 <button id="edit-mode" aria-pressed="true">Baum bauen</button>
 <button id="run-mode" aria-pressed="false">Baum testen</button>
@@ -165,13 +186,13 @@ function render() {
 <p id="expert-status" role="status"></p>` + '</section>'
     : '<div class="mode-head"><div class="mode-tools"><button type="button" data-view="home">Zur Startseite</button>' +
       modeSelector() + '</div><h1>' + (view === 'a' ? 'A · Überwachtes Lernen' : 'B · Unüberwachtes Lernen') +
-      '</h1></div>' +
+      '</h1>' + researchLink(view) + '</div>' +
+      learningHelp(view) +
       '<div class="feedback"><p id="working" class="status" role="status">' + escape(state.messages[view]) + '</p><progress id="progress" aria-label="Fortschritt der Berechnung" hidden></progress></div>' +
       '<fieldset id="workspace">' + (view === 'a' ? supervised() : unsupervised()) + '</fieldset>' +
       '<section class="panel"><h2>Forscherauftrag</h2><ol>' + experiments[view].map(task => '<li>' + task + '</li>').join('') + '</ol></section>';
   main.innerHTML = content + (view === 'home' && state.messages.home ?
-    '<p class="status" role="status">' + escape(state.messages.home) + '</p>' : '') +
-    (view === 'home' ? '' : learningHelp(view)) + faq;
+    '<p class="status" role="status">' + escape(state.messages.home) + '</p>' : '') + faq;
   if (view === 'c') disposeExpert = mountExpertTree($('expert'));
 }
 

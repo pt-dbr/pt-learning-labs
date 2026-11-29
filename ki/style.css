@@ -209,3 +209,6 @@ body { background: #11171d; }
 #main > section:not(.panel):not(.hero):not(.faceplate):not(.expert) > h2 { color: #f1f3f4; }
 #main > .status, #main > .expert > #expert-status, .privacy { color: #b9c2c9; }
 .expert > .controls { padding: .5rem; }
+.research-link { display: inline-block; padding: .5rem .7rem; color: #12474b; background: #edf8f6; border: 1px solid #85aaa6; border-radius: .5rem; font-weight: 700; text-underline-offset: .15em; }
+.research-link small { font-weight: 500; }
+.mode-head .research-link { margin-top: .55rem; }
