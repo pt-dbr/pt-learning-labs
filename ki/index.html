@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#dfdfda">
+  <title>KI-Labor – Bring einer KI das Sehen bei!</title>
+  <link rel="stylesheet" href="./style.css?v=portal-3">
+  <script type="module" src="./app.mjs?v=portal-2"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="lab-brand"><img class="pt-lab-logo" src="./pt-wabe.png" alt="PT" width="48" height="48"><strong>Learning-Labs</strong></div>
+      <button id="home" type="button">KI-Labor · Start</button>
+      <a class="portal-link" href="../index.html" target="_blank" rel="noopener noreferrer">Zum Portal <small>(neuer Tab)</small></a>
+      <button id="reset" class="reset" type="button">Gesamtes Lernprojekt löschen</button>
+    </div>
+  </header>
+  <main id="main" class="wrap"></main>
+  <footer class="wrap privacy">Bilder und Lernergebnisse bleiben im Arbeitsspeicher deines Browsers. Beim Neuladen beginnt ein leeres Lernprojekt.</footer>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Gesamtes Lernprojekt löschen?</h2>
+    <p>Alle Bilder, Kategorien, Entscheidungsbäume und Ergebnisse werden gelöscht. Originalfotos in der iPad-Fotomediathek bleiben erhalten.</p>
+    <div class="actions"><button id="cancel" type="button" autofocus>Abbrechen</button><button id="delete" class="danger" type="button">Lernprojekt löschen</button></div>
+  </dialog>
+</body>
+</html>
+
+

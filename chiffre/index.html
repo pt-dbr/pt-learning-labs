@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f7973">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Chiffre-Labor</title>
+<link rel="stylesheet" href="style.css?v=portal-3">
+<script defer src="cipher.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="frame mast"><div class="lab-brand"><img src="pt-wabe.png" alt="PT" width="48" height="48"><strong>Learning-Labs</strong></div><span>Informatik · Klasse 5–10</span><a class="portal-link" href="../index.html" target="_blank" rel="noopener noreferrer">Zum Portal <small>(neuer Tab)</small></a></div></header>
+<main class="frame">
+  <section class="intro">
+    <h1 class="title-plate">
+      <span class="title-readable">Chiffre-Labor</span>
+      <svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 148" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="title-metal" x2=".14" y2="1">
+            <stop stop-color="#438c84"/>
+            <stop offset=".28" stop-color="#397f78"/>
+            <stop offset=".58" stop-color="#2e736d"/>
+            <stop offset=".8" stop-color="#3e867d"/>
+            <stop offset="1" stop-color="#286964"/>
+          </linearGradient>
+          <pattern id="title-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 1H4" stroke="#fff" stroke-opacity=".08"/>
+            <path d="M0 3H4" stroke="#061a24" stroke-opacity=".14"/>
+          </pattern>
+          <text id="title-cutout" x="450" y="104" text-anchor="middle">Chiffre-Labor</text>
+          <mask id="title-mask" x="0" y="0" width="900" height="148" maskUnits="userSpaceOnUse">
+            <rect width="900" height="148" fill="white"/>
+            <use href="#title-cutout" xlink:href="#title-cutout" fill="black"/>
+          </mask>
+        </defs>
+        <rect x="2" y="2" width="896" height="144" rx="15" fill="#fff"/>
+        <g mask="url(#title-mask)">
+          <rect x="1" y="1" width="898" height="146" rx="16" fill="url(#title-metal)" stroke="#276963" stroke-width="2"/>
+          <rect x="2" y="2" width="896" height="144" rx="15" fill="url(#title-grain)"/>
+          <rect x="5" y="5" width="890" height="138" rx="12" fill="none" stroke="#b6e0d6" stroke-opacity=".48"/>
+          <use href="#title-cutout" xlink:href="#title-cutout" fill="none" stroke="#214e49" stroke-width="4"/>
+          <use href="#title-cutout" xlink:href="#title-cutout" y="1.8" fill="none" stroke="#9ed1c7" stroke-opacity=".72" stroke-width="1.4"/>
+        </g>
+      </svg>
+    </h1>
+    <p>Schreib geheime Nachrichten. Knack den Code!</p>
+  </section>
+  <div class="layout">
+    <nav class="rack" aria-label="Chiffren und Werkzeuge">
+      <h2>Klasse 5–6</h2>
+      <button data-mode="caesar"><span class="nav-icon">↻</span>Cäsar</button>
+      <button data-mode="atbash"><span class="nav-icon">⇄</span>Spiegelalphabet</button>
+      <button data-mode="pigpen"><span class="nav-icon">⊞</span>Freimaurer</button>
+      <button data-mode="templar"><span class="nav-icon">◇</span>Templer</button>
+      <button data-mode="keyword"><span class="nav-icon">Aa</span>Schlüsselwort</button>
+      <h2>Klasse 7–8</h2>
+      <button data-mode="rail"><span class="nav-icon">⌁</span>Gartenzaun</button>
+      <button data-mode="vigenere"><span class="nav-icon">••</span>Vigenère</button>
+      <button data-mode="columnar"><span class="nav-icon">Ⅲ</span>Spaltentransposition</button>
+      <h2>Klasse 9–10</h2>
+      <button data-mode="affine"><span class="nav-icon">ƒ</span>Affine Chiffre</button>
+      <button data-mode="hill"><span class="nav-icon">⊡</span>Hill-Chiffre</button>
+      <h2>Werkzeuge</h2>
+      <button data-mode="crack"><span class="nav-icon">⌕</span>Knack-Labor</button>
+    </nav>
+    <article class="bench" id="bench">
+      <header class="bench-head"><div><h2 id="mode-title" tabindex="-1"></h2><p id="description"></p></div><span id="level"></span></header>
+      <div class="controls" id="controls"></div>
+      <section id="visual" class="visual" aria-label="Darstellung der Chiffre"></section>
+      <div class="editor">
+        <section><label for="source" id="source-label">Klartext</label><textarea id="source" maxlength="1200" rows="5" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Schreib eine Nachricht …"></textarea><div id="symbol-input" class="symbols" hidden></div></section>
+        <section><label for="result" id="result-label">Geheimtext</label><textarea id="result" rows="5" readonly spellcheck="false"></textarea><div id="symbol-result" class="symbols" hidden></div></section>
+      </div>
+      <div class="actions"><button id="example">Beispiel einsetzen</button><button id="use-result">Ergebnis übernehmen</button><button id="copy">Kopieren</button><button id="clear">Leeren</button><span id="notice" role="status"></span></div>
+      <p id="convention" class="note"></p>
+      <details id="learn"><summary>So funktioniert’s</summary><p id="explanation"></p></details>
+      <details id="challenge"><summary>Forscherauftrag</summary><p id="mission"></p></details>
+      <section class="learning-help" aria-labelledby="learning-help">
+        <h3 id="learning-help">Freiwillige Hilfen</h3>
+        <details>
+          <summary>Sprachhilfe und Satzanfänge</summary>
+          <p><strong>Klartext</strong> ist die lesbare Nachricht.</p>
+          <p><strong>Geheimtext</strong> entsteht beim Verschlüsseln.</p>
+          <p>Ein <strong>Schlüssel</strong> legt bei vielen Verfahren fest, wie sich die Nachricht verändert.</p>
+          <ul>
+            <li>„Im Klartext steht …“</li>
+            <li>„Beim Verschlüsseln ändert sich …“</li>
+            <li>„Das erkenne ich daran, dass …“</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Schritt für Schritt</summary>
+          <ol>
+            <li>Wähle eine Chiffre.</li>
+            <li>Klicke auf „Beispiel einsetzen“.</li>
+            <li>Vergleiche den Klartext mit dem Ergebnis.</li>
+            <li>Ändere den Schlüssel, falls die Chiffre einen hat.</li>
+            <li>Beobachte, was sich im Ergebnis verändert.</li>
+            <li>Probiere einen kurzen eigenen Rätseltext aus.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Meine Lernpause</summary>
+          <p>Schaue kurz vom Bildschirm weg, wenn du eine Pause möchtest.</p>
+          <p>Lass den Labortab geöffnet.</p>
+          <p>Danach kannst du hier weiterarbeiten.</p>
+        </details>
+      </section>
+    </article>
+  </div>
+  <footer>Deine Texte bleiben auf deinem Gerät. Klassische Chiffren eignen sich für Rätsel und Unterricht.</footer>
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
