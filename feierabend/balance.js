@@ -59,6 +59,8 @@ const tracks = {
 };
 const morning = byId('morning-room');
 const openMorning = byId('open-morning');
+const morningSettings = byId('morning-settings');
+const toggleMorningSettings = byId('toggle-morning-settings');
 const morningTone = byId('morning-tone');
 const brightness = byId('morning-brightness');
 const track = byId('morning-track');
@@ -79,9 +81,16 @@ function scheduleMorningEnd() {
 
 openMorning.hidden = false;
 openMorning.addEventListener('click', () => {
+  setMorningSettings(true);
   morning.showModal();
   scheduleMorningEnd();
 });
+function setMorningSettings(expanded) {
+  morningSettings.hidden = !expanded;
+  toggleMorningSettings.setAttribute('aria-expanded', String(expanded));
+  toggleMorningSettings.textContent = expanded ? 'Bedienung ausblenden' : 'Bedienung einblenden';
+}
+toggleMorningSettings.addEventListener('click', () => setMorningSettings(morningSettings.hidden));
 morningTone.addEventListener('change', () => { morning.dataset.tone = morningTone.value; });
 brightness.addEventListener('input', () => {
   morning.style.setProperty('--scene-light', String(brightness.valueAsNumber / 100));

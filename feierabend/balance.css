@@ -22,12 +22,16 @@
 @media (max-width: 39rem) { .balance-fields { grid-template-columns: minmax(0, 1fr); } .balance-nav { display: grid; } }
 #open-morning { margin: .4rem .3rem; font-weight: 700; color: #ffe3b0; }
 #morning-room { --scene-light: .75; --light-center: #fff4d7; --light-edge: #cab08c; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 1rem; background: #1e2730; color: var(--text); isolation: isolate; }
-#morning-room[open] { display: grid; align-items: end; }
+#morning-room[open] { display: grid; align-content: end; gap: .5rem; }
 #morning-room[data-tone="cool"] { --light-center: #f3faff; --light-edge: #92adbe; }
 #morning-room::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 27%, var(--light-center) 10%, var(--light-edge) 100%); opacity: var(--scene-light); }
 #morning-room::backdrop { background: #1e2730; }
 .morning-controls { width: min(100%, 45rem); margin-inline: auto; background: #172127; border: 1px solid #748b91; border-radius: .75rem; padding: 1rem; }
 .morning-controls p { margin-block: .4rem; }
-.morning-controls form { margin-top: .7rem; }
+.morning-toolbar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .4rem; }
+.morning-toolbar button { border-color: #748b91; background: #172127; }
+@media (max-height: 36rem) {
+  .morning-controls { max-height: 68vh; overflow-y: auto; }
+}
 #morning-audio { width: min(100%, 27rem); display: block; }
 #morning-brightness { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
