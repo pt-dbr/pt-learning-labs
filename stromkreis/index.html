@@ -7,10 +7,10 @@
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
-  <link rel="stylesheet" href="stromkreis.css?v=2">
-  <script defer src="simulation.js"></script>
-  <script defer src="bauteile.js"></script>
-  <script defer src="stromkreis.js?v=2"></script>
+  <link rel="stylesheet" href="stromkreis.css?v=3">
+  <script defer src="simulation.js?v=2"></script>
+  <script defer src="bauteile.js?v=2"></script>
+  <script defer src="stromkreis.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -77,8 +77,11 @@
             <button type="button" id="operate">Schalten</button><button type="button" id="break-lamp">Glühfaden unterbrechen</button>
             <button type="button" id="lock-part">Position sichern</button>
             <label id="material-label">Material <select id="material"></select></label>
+            <label id="voltage-label">Spannung <select id="voltage"></select></label>
+            <label id="windings-label">Windungen <select id="windings"></select></label>
             <button type="button" id="remove">Entfernen</button>
           </div>
+          <p id="measurement" aria-live="polite"></p>
         </fieldset>
         <details><summary>Schaltung speichern oder weitergeben</summary>
           <p>Speichern legt die Schaltung in diesem Browser ab. JSON-Dateien enthalten Bauteile und Verbindungen.</p>
@@ -90,6 +93,8 @@
       <h2>Physikwissen</h2>
       <details open><summary>Was braucht die Lampe zum Leuchten?</summary><p>Eine Spannungsquelle treibt den Strom an. Damit Strom durch die Lampe fließt, braucht es einen geschlossenen Weg von einem Pol über die Lampe zum anderen Pol.</p><p>Verbinde die beiden Pole in einem echten Versuch nie direkt. In der Simulation schaltet dann eine virtuelle Schutzfunktion die Quellen aus. Verwende bei Schulversuchen nur dafür vorgesehene Geräte unter Aufsicht.</p></details>
       <details><summary>Reihe oder parallel?</summary><p>In Reihe liegen die Lampen hintereinander im selben Stromweg. Wird dieser Weg unterbrochen, gehen beide Lampen aus.</p><p>Parallel liegen die Lampen in getrennten Zweigen zwischen denselben zwei Knoten. Wird ein Zweig unterbrochen, kann der andere weiterleuchten.</p></details>
+      <details><summary>Spannung und Stromstärke messen</summary><p>Schließe das <strong>Voltmeter</strong> mit je einer Leitung an die beiden Seiten eines Bauteils an. Das ist eine Parallelschaltung. Das Gerät zeigt die Spannung in Volt (V).</p><p>Öffne für das <strong>Amperemeter</strong> eine Leitung und setze das Gerät in die Lücke. Das ist eine Reihenschaltung. Das Gerät zeigt die Stromstärke in Milliampere (mA).</p><p>Ein Minuszeichen bedeutet, dass die Buchsen für diese Messrichtung vertauscht sind. Wenn du das Amperemeter direkt mit den beiden Polen der Quelle verbindest, löst die virtuelle Sicherung aus.</p></details>
+      <details><summary>Was zeigt die Spule?</summary><p>Eine Spule besteht aus gewickeltem Draht. In diesem Modell bedeutet mehr Windungen mehr Draht und damit mehr Widerstand. Vergleiche bei gleicher Spannung die Stromstärke bei 100 und 300 Windungen.</p><p>Das Modell berechnet den eingeschwungenen Gleichstrom. Magnetfeld, Induktion und Einschaltvorgänge sind hier nicht dargestellt.</p></details>
       <details><summary>Was vereinfacht das Modell?</summary><p>Das Labor rechnet mit Gleichspannung. Leitungen und geschlossene Schalter haben hier keinen Widerstand. Lampen, Summer und Motoren werden als feste Widerstände modelliert. Die Lampenhelligkeit folgt der elektrischen Leistung. Ein echter Glühfaden verändert seinen Widerstand beim Erwärmen. Motoranlauf und Geräusche werden hier vereinfacht beziehungsweise nicht simuliert.</p><p>Im Schaltplan markieren Buchsen und Verzweigungspunkte elektrische Verbindungen. Leitungen, die sich nur auf dem Bildschirm kreuzen, werden dadurch nicht verbunden.</p></details>
     </section>
     <details class="panel teacher-builder">

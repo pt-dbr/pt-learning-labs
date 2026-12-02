@@ -103,3 +103,5 @@
 .junction-dot.active-terminal { fill: #ffd785; stroke: #864821; }
 #board [data-port] { touch-action: none; }
 #wire-junction[aria-pressed=true] { border-color: #b4e5da; box-shadow: inset 0 0 0 1px #b4e5da; }
+#board .meter-readout, #plan .meter-readout { font: 700 11px ui-monospace, monospace; }
+#measurement:not(:empty) { margin-top: .5rem; color: #c1e4dc; }

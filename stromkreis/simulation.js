@@ -3,6 +3,9 @@
 const circuitParts = {
   battery: {name: 'Flachbatterie', ports: 2, volts: 4.5},
   supply: {name: 'Schulnetzgerät', ports: 2, volts: 4.5},
+  voltmeter: {name: 'Voltmeter', ports: 2, ohms: 1_000_000},
+  ammeter: {name: 'Amperemeter', ports: 2, ohms: .05},
+  coil: {name: 'Spule', ports: 2, turns: 200},
   lamp: {name: 'Glühlampe', ports: 2, ohms: 18},
   switch: {name: 'Hebelschalter', ports: 2},
   button: {name: 'Taster', ports: 2},
@@ -14,6 +17,11 @@ const circuitParts = {
   sample: {name: 'Materialprobe', ports: 2},
 };
 const circuitMaterials = {'Kupfer': 0.02, 'Eisen': 0.1, 'Aluminium': 0.04, 'Graphit': 30, 'Glas': Infinity, 'Kunststoff': Infinity, 'Trockenes Holz': Infinity, 'Papier (trocken)': Infinity, 'Gummi': Infinity};
+const supplyVoltages = [0, 1.5, 3, 4.5, 6, 9, 12];
+const coilTurns = [50, 100, 150, 200, 300, 400, 600];
+const sourceVoltage = part => part.type === 'supply' && supplyVoltages.includes(part.volts)
+  ? part.volts : circuitParts[part.type].volts;
+const windingCount = part => coilTurns.includes(part.turns) ? part.turns : circuitParts.coil.turns;
 
 function solveCircuit(parts, wires, {off = false, switches = {}} = {}) {
   const parent = new Map();
@@ -66,12 +74,13 @@ function solveCircuit(parts, wires, {off = false, switches = {}} = {}) {
     const def = circuitParts[part.type];
     if (def.volts) {
       if (!off) {
-        const source = branch(part, 0.35, def.volts);
+        const source = branch(part, 0.35, sourceVoltage(part));
         sources.push(source);
-        short ||= source.a === source.b;
+        short ||= source.volts !== 0 && source.a === source.b;
       }
     } else {
-      const ohms = part.type === 'sample' ? circuitMaterials[part.material] : def.ohms;
+      const ohms = part.type === 'sample' ? circuitMaterials[part.material] :
+        part.type === 'coil' ? windingCount(part) * .06 : def.ohms;
       if (Number.isFinite(ohms) && !(part.type === 'lamp' && part.broken)) loads.push(branch(part, ohms));
     }
   }
@@ -95,7 +104,12 @@ function solveCircuit(parts, wires, {off = false, switches = {}} = {}) {
     const watts = voltage(load) ** 2 / load.ohms;
     return [load.part.id, tripped || off || watts < 1e-12 ? 0 : watts];
   }));
-  return {power, short, overloaded, tripped};
+  const readings = Object.fromEntries(loads.filter(load => ['voltmeter', 'ammeter', 'coil'].includes(load.part.type)).map(load => {
+    const volts = tripped || off ? 0 : voltage(load);
+    const amps = volts / load.ohms;
+    return [load.part.id, {volts, amps}];
+  }));
+  return {power, readings, short, overloaded, tripped};
 }
 
 if (typeof module !== 'undefined') module.exports = {solveCircuit};

@@ -220,7 +220,7 @@ function snappedPoint(point) {
 function wireLimit() {
   return mode === 'kiste' ? 8 : mode === 'eigene' ? customTask.maxWires : 48;
 }
-function place(type, point) {
+function place(type, point, original = {}) {
   if (!canAdd(type)) {
     note('Für dieses Bauteil ist im aktuellen Aufbau kein Platz mehr.');
     return;
@@ -228,7 +228,10 @@ function place(type, point) {
   const id = Math.max(0, ...state.parts.map(part => part.id)) + 1;
   pendingType = pendingPort = undefined;
   selected = {part: id};
-  edit(() => state.parts.push({id, type, ...point, r: 0, on: false, ...(type === 'sample' ? {material: 'Kupfer'} : {})}));
+  edit(() => state.parts.push({id, type, ...point, r: 0, on: false,
+    ...(type === 'sample' ? {material: original.material ?? 'Kupfer'} : {}),
+    ...(type === 'supply' ? {volts: sourceVoltage(original.type ? original : {type})} : {}),
+    ...(type === 'coil' ? {turns: windingCount(original)} : {})}));
   note(circuitParts[type].name + ' eingesetzt.');
 }
 function pointAt(event) {
@@ -337,7 +340,19 @@ function wireMarkup(wire, index, schematic, interactive) {
   return '<path class="wire-outline" d="'+d+'"/><path class="wire'+(selected?.wire === index ? ' selected-wire' : '')+'" stroke="'+(schematic ? '#314d58' : colors[wire.color])+'" d="'+d+'"/>'+
     (interactive ? '<path class="wire-target" d="'+d+'" data-wire="'+index+'" role="button" tabindex="0" aria-label="Kabel '+(index+1)+' auswählen"/>' : '');
 }
-function partMarkup(part, schematic, interactive, power) {
+const displayNumber = (value, places) => (Math.abs(value) < .5 * 10 ** -places ? 0 : value)
+  .toLocaleString('de-DE', {maximumFractionDigits: places, useGrouping: false});
+
+function partReading(part, readings) {
+  const reading = readings[part.id];
+  if (part.type === 'supply') return displayNumber(sourceVoltage(part), 1) + ' V';
+  if (part.type === 'voltmeter') return displayNumber(reading?.volts ?? 0, 2) + ' V';
+  if (part.type === 'ammeter') return displayNumber((reading?.amps ?? 0) * 1000, 1) + ' mA';
+  if (part.type === 'coil') return windingCount(part) + ' Windungen';
+  return '';
+}
+
+function partMarkup(part, schematic, interactive, power, readings) {
   const def = circuitParts[part.type];
   const strength = Math.min(1, Math.max(0, power[part.id] ?? 0));
   if (part.inline) {
@@ -358,17 +373,23 @@ function partMarkup(part, schematic, interactive, power) {
     '<g class="part-toggle" data-toggle="'+part.id+'" tabindex="0" role="button" aria-label="'+(part.type === 'button' ? 'Taster gedrückt halten' : 'Schalter umlegen')+'"><rect x="-28" y="-62" width="56" height="22" rx="6"/><text y="-47" text-anchor="middle">'+(part.on ? 'An' : part.type === 'button' ? 'Drücken' : 'Schalten')+'</text></g>' : '';
   const classes = ['part', schematic ? 'schematic' : 'illustrated', part.on ? 'is-on' : '', part.broken ? 'is-broken' : '',
     strength > .035 ? 'powered' : '', selected?.part === part.id ? 'chosen' : ''].join(' ');
+  const reading = partReading(part, readings);
+  const meter = ['voltmeter','ammeter','supply'].includes(part.type);
+  const readout = reading && meter && !schematic ? '<text class="meter-readout" fill="#c7f5de" text-anchor="middle" x="'+
+    (part.type === 'supply' ? -10 : 0)+'" y="'+(part.type === 'supply' ? -9 : -4)+'">'+reading+'</text>' : '';
+  const label = (part.type === 'sample' ? part.material : def.name) + (part.broken ? ' · defekt' : '') +
+    (reading && (!meter || schematic) ? ' · ' + reading : '');
   return '<g class="'+classes+'" transform="translate('+part.x+' '+part.y+')" style="--power:'+strength+'"><g transform="rotate('+part.r+')">'+
     '<g class="part-art"'+movable+'><rect class="part-hit" x="-54" y="-37" width="108" height="74" rx="8"/>'+
-    (schematic ? circuitSymbols : illustratedParts)[part.type]+'</g>'+ports+'</g>'+toggle+
-    '<text class="part-label" text-anchor="middle" y="51">'+(part.type === 'sample' ? part.material : def.name)+(part.broken ? ' · defekt' : '')+'</text></g>';
+    (schematic ? circuitSymbols : illustratedParts)[part.type]+readout+'</g>'+ports+'</g>'+toggle+
+    '<text class="part-label" text-anchor="middle" y="51">'+label+'</text></g>';
 }
-function draw(target, schematic, interactive, power) {
+function draw(target, schematic, interactive, {power, readings}) {
   const patternId = target.id + '-grid';
   target.innerHTML = '<defs><pattern id="'+patternId+'" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid-dot" cx="0" cy="0" r="1.6"/></pattern></defs><rect class="board-grid" width="760" height="490" fill="url(#'+patternId+')"/>' +
     state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
     (interactive && pendingPort ? '<path id="cable-preview" class="cable-preview" d="'+pathOf(orthogonalPoints(endpoint(pendingPort), cableCorners, cableCorners.at(-1) ?? endpoint(pendingPort)))+'"/>' : '') +
-    state.parts.map(part => partMarkup(part, schematic, interactive, power)).join('');
+    state.parts.map(part => partMarkup(part, schematic, interactive, power, readings)).join('');
 }
 function render() {
   const focus = document.activeElement;
@@ -378,9 +399,9 @@ function render() {
   const electrical = solveCircuit(state.parts, state.wires, {off: state.tripped});
   if (electrical.tripped) state.tripped = true;
   const view = $('view').value;
-  draw(board, view === 'symbols', true, electrical.power);
+  draw(board, view === 'symbols', true, electrical);
   $('plan-wrap').hidden = view !== 'both';
-  if (view === 'both') draw(plan, true, false, electrical.power);
+  if (view === 'both') draw(plan, true, false, electrical);
   if (previous && hadBoardFocus) {
     board.querySelector('[data-'+previous+'="'+focused[previous]+'"]')?.focus({preventScroll: true});
   }
@@ -412,6 +433,14 @@ function render() {
   $('break-lamp').textContent = part?.broken ? 'Glühfaden reparieren' : 'Glühfaden unterbrechen';
   $('material-label').hidden = part?.type !== 'sample';
   if (part?.type === 'sample') $('material').value = part.material;
+  $('voltage-label').hidden = part?.type !== 'supply';
+  if (part?.type === 'supply') $('voltage').value = sourceVoltage(part);
+  $('windings-label').hidden = part?.type !== 'coil';
+  if (part?.type === 'coil') $('windings').value = windingCount(part);
+  const measured = part && electrical.readings[part.id];
+  $('measurement').textContent = part?.type === 'coil' && measured
+    ? 'Spulenstrom: ' + displayNumber(Math.abs(measured.amps) * 1000, 1) + ' mA'
+    : ['voltmeter', 'ammeter'].includes(part?.type) ? 'Anzeige: ' + partReading(part, electrical.readings) : '';
 }
 
 function operate(id, pressing) {
@@ -584,7 +613,7 @@ $('cancel').onclick = () => {
 $('rotate').onclick = () => edit(() => { const part = selectedPart(); part.r = (part.r + 90) % 360; });
 $('duplicate').onclick = () => {
   const part = selectedPart();
-  place(part.type, clampPoint({x: part.x + 44, y: part.y + 52}));
+  place(part.type, clampPoint({x: part.x + 44, y: part.y + 52}), part);
 };
 $('break-lamp').onclick = () => edit(() => { const part = selectedPart(); part.broken = !part.broken; });
 $('lock-part').onclick = () => edit(() => { const part = selectedPart(); part.locked = !part.locked; });
@@ -602,6 +631,10 @@ $('operate').onkeydown = event => {
 };
 $('material').replaceChildren(...Object.keys(circuitMaterials).map(value => new Option(value, value)));
 $('material').onchange = () => edit(() => { selectedPart().material = $('material').value; });
+$('voltage').replaceChildren(...supplyVoltages.map(value => new Option(displayNumber(value, 1) + ' V', value)));
+$('windings').replaceChildren(...coilTurns.map(value => new Option(value + ' Windungen', value)));
+$('voltage').onchange = () => edit(() => { selectedPart().volts = Number($('voltage').value); });
+$('windings').onchange = () => edit(() => { selectedPart().turns = Number($('windings').value); });
 $('remove').onclick = () => edit(() => {
   if (selected.part) {
     state.parts = state.parts.filter(part => part.id !== selected.part);
@@ -628,7 +661,9 @@ function validate(raw) {
     const point = inline ? {x: Math.max(0, Math.min(760, part.x)), y: Math.max(0, Math.min(490, part.y))} : clampPoint(part);
     return {id: part.id, type: part.type, ...point, r: part.r, inline, on: part.type !== 'button' && part.on === true,
       broken: part.broken === true, locked: part.locked === true,
-      ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {})};
+      ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {}),
+      ...(part.type === 'supply' ? {volts: sourceVoltage(part)} : {}),
+      ...(part.type === 'coil' ? {turns: windingCount(part)} : {})};
   });
   const links = new Set();
   const wires = raw.wires.map(wire => {
