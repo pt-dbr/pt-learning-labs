@@ -145,7 +145,7 @@ function appendStep(title, instruction, buildFields, verify, next) {
   const message = document.createElement('p');
   message.className = 'feedback';
   message.setAttribute('role', 'status');
-  form.append(heading, hint, equation, button, message);
+  form.append(equation, heading, hint, button, message);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const values = fields.map(integer);

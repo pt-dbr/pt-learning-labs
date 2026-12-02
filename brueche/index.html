@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
-  <link rel="stylesheet" href="brueche.css">
+  <link rel="stylesheet" href="brueche.css?v=2">
   <script defer src="../lab-qr.js"></script>
-  <script defer src="brueche.js"></script>
+  <script defer src="brueche.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -29,8 +29,11 @@
     <header class="fraction-heading"><p>Mathematik · Klasse 6</p><h1>Bruch-Lab</h1><p>Brüche mit verschiedenen Nennern addieren und subtrahieren</p></header>
     <section class="panel fraction-work" aria-labelledby="aufgabe">
       <h2 id="aufgabe">Deine Rechnung</h2>
-      <form id="problem">
         <p>Gib zwei Brüche mit verschiedenen Nennern ein. Verwende ganze Zahlen bis 99 und Nenner ab 1.</p>
+      <div class="fraction-chain">
+        <div class="fraction-column">
+      <form id="problem">
+
         <div class="equation">
           <div class="fraction"><input id="a-top" type="number" min="0" max="99" required aria-label="Erster Bruch: Zähler"><input id="a-bottom" type="number" min="1" max="99" required aria-label="Erster Bruch: Nenner"></div>
           <select id="operator" aria-label="Rechenzeichen"><option value="+">+</option><option value="-">−</option></select>
@@ -40,23 +43,6 @@
         <button type="button" id="new-problem" hidden>Eingabe ändern</button>
         <p class="feedback" id="problem-feedback" role="status"></p>
       </form>
-      <div class="fraction-grid">
-        <div class="fraction-steps">
-          <form id="expand" class="fraction-stage" hidden>
-            <h3>Erweitern</h3>
-            <p>Finde für jeden Bruch die Erweiterungszahl. Trage dann den neuen Zähler ein.</p>
-            <div class="equation">
-              <span class="equal" aria-hidden="true">=</span>
-              <div class="fraction"><input id="a-expanded" type="number" required aria-label="Erster erweiterter Zähler"><output class="common-denominator" aria-label="Gemeinsamer Nenner"></output></div>
-              <span class="operation"></span>
-              <div class="fraction"><input id="b-expanded" type="number" required aria-label="Zweiter erweiterter Zähler"><output class="common-denominator" aria-label="Gemeinsamer Nenner"></output></div>
-            </div>
-            <div class="factor-pair"><label>Erweiterungszahl links <input id="factor-left" type="number" min="1" required></label><label>Erweiterungszahl rechts <input id="factor-right" type="number" min="1" required></label></div>
-            <button type="submit">Erweiterung prüfen</button><p class="feedback" id="expand-feedback" role="status"></p>
-          </form>
-          <div id="result-steps"></div>
-          <p id="complete" class="complete" role="status" hidden>Fertig! Das Ergebnis ist vollständig gekürzt.</p>
-        </div>
         <aside class="kgv-box" id="kgv-box" hidden>
           <h3>Was ist das kgV der Nenner?</h3>
           <p id="kgv-question"></p>
@@ -68,7 +54,21 @@
           </form>
           <details><summary>Tipp zum kgV</summary><p>Schreibe die Vielfachen beider Nenner auf. Suche die erste Zahl, die in beiden Reihen vorkommt.</p></details>
         </aside>
+        </div>
+          <form id="expand" class="fraction-stage" hidden>
+            <div class="equation">
+              <span class="equal" aria-hidden="true">=</span>
+              <div class="fraction"><input id="a-expanded" type="number" required aria-label="Erster erweiterter Zähler"><output class="common-denominator" aria-label="Gemeinsamer Nenner"></output></div>
+              <span class="operation"></span>
+              <div class="fraction"><input id="b-expanded" type="number" required aria-label="Zweiter erweiterter Zähler"><output class="common-denominator" aria-label="Gemeinsamer Nenner"></output></div>
+            </div>
+            <h3>Erweitern</h3>
+            <div class="factor-pair"><label>Erweiterungszahl links <input id="factor-left" type="number" min="1" required></label><label>Erweiterungszahl rechts <input id="factor-right" type="number" min="1" required></label></div>
+            <button type="submit">Erweiterung prüfen</button><p class="feedback" id="expand-feedback" role="status"></p>
+          </form>
+        <div id="result-steps"></div>
       </div>
+      <p id="complete" class="complete" role="status" hidden>Fertig! Das Ergebnis ist vollständig gekürzt.</p>
     </section>
     <section class="panel fraction-memory">
       <h2>Merksatz für die Mappe</h2>
