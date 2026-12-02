@@ -10,9 +10,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="PT-Labs">
   <meta name="theme-color" content="#11171d">
-  <link rel="stylesheet" href="portal.css?v=5">
+  <link rel="stylesheet" href="portal.css?v=6">
   <link rel="stylesheet" href="pt-header.css">
-  <script src="portal.js?v=2" defer></script>
+  <script src="portal.js?v=3" defer></script>
 </head>
   <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,6 +29,7 @@
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></symbol>
     <symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20 16A9 9 0 0 1 8 4a9 9 0 1 0 12 12Z"/></symbol>
+    <symbol id="math" viewBox="0 0 24 24"><path d="M3 13h3l3 6 4-14h8m-6 10h6m-6 4h6"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></symbol>
   </svg>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -55,85 +56,55 @@
 
     <div class="layout">
       <div class="columns">
-        <section class="panel" aria-labelledby="unterricht">
-          <div class="panel-head">
-            <svg class="section-icon"><use href="#flask"/></svg>
-            <div><h2 id="unterricht">Für den Unterricht</h2><p>Digitale Labore zum Forschen und Ausprobieren.</p></div>
-            <a class="button" href="#labore"><svg><use href="#grid"/></svg>Alle Labore</a>
-          </div>
-          <div class="tiles">
-            <a class="tile" href="ki/index.html">
-              <svg><use href="#laptop"/></svg><strong>KI-Labor</strong><span>Bilder zuordnen und gruppieren</span>
-            </a>
-            <a class="tile" href="chiffre/index.html">
-              <svg><use href="#lock"/></svg><strong>Chiffre-Labor</strong><span>Verschlüsselung entdecken</span>
-            </a>
-            <a class="tile" href="bits/index.html">
-              <svg><use href="#bits"/></svg><strong>Bits &amp; Binärzahlen</strong><span>Lichtsignale, ASCII und Hex-Farben</span>
-            </a>
-            <a class="tile" href="#foerderung">
-              <svg><use href="#book"/></svg><strong>Förderung</strong><span>Sprachhilfen, Lernhilfen und Pausen</span>
-            </a>
+        <section class="panel" id="unterricht" aria-labelledby="unterricht-titel">
+          <div class="panel-head"><svg aria-hidden="true"><use href="#flask"/></svg><h2 id="unterricht-titel">Für den Unterricht</h2></div>
+          <div class="tiles subject-tiles">
+            <a class="tile" href="faecher/informatik.html"><svg aria-hidden="true"><use href="#laptop"/></svg><strong>Informatik</strong></a>
+            <a class="tile" href="faecher/mathematik.html"><svg aria-hidden="true"><use href="#math"/></svg><strong>Mathematik</strong></a>
+            <a class="tile" href="faecher/physik.html"><svg aria-hidden="true"><use href="#bolt"/></svg><strong>Physik</strong></a>
+            <a class="tile" href="faecher/weitere.html"><svg aria-hidden="true"><use href="#grid"/></svg><strong>Weitere Portale folgen</strong></a>
           </div>
         </section>
-
         <section class="panel teacher" id="lehrkraefte" aria-labelledby="lehrkraft-titel">
-          <div class="panel-head">
-            <svg class="section-icon"><use href="#users"/></svg>
-            <div><h2 id="lehrkraft-titel">Für Lehrkräfte</h2><p>Werkzeuge für den Schulalltag.</p></div>
-          </div>
+          <div class="panel-head"><svg aria-hidden="true"><use href="#users"/></svg><h2 id="lehrkraft-titel">Für Lehrkräfte</h2></div>
           <div class="teacher-links">
-            <a class="row" href="https://pt-dbr.github.io/waldruhe/">
-              <svg><use href="#headphones"/></svg><span><strong>Silence Tool · Waldruhe</strong><small>Werkzeug für Ruhephasen</small></span><span class="chevron" aria-hidden="true"></span>
-            </a>
-            <a class="row" href="https://pt-dbr.github.io/Teachertime/">
-              <svg><use href="#clock"/></svg><span><strong>Arbeitszeiterfassung · Teachertime</strong><small>Zur eigenständigen Zeiterfassung</small></span><span class="chevron" aria-hidden="true"></span>
-            </a>
-            <div class="row"><svg><use href="#book"/></svg><span><strong>Teacher Lab</strong><small>Werkstatt für Lernmaterialien</small></span><span class="status">Geplant</span></div>
+            <a class="row" href="feierabend/index.html"><svg aria-hidden="true"><use href="#moon"/></svg><strong>Teacher Lounge</strong></a>
+            <a class="row" href="https://pt-dbr.github.io/Teachertime/"><svg aria-hidden="true"><use href="#clock"/></svg><strong>Arbeitszeiterfassung</strong></a>
+            <a class="row" href="https://pt-dbr.github.io/waldruhe/"><svg aria-hidden="true"><use href="#headphones"/></svg><strong>Silence Tool</strong></a>
+            <div class="row"><svg aria-hidden="true"><use href="#book"/></svg><strong>Teacher Lab</strong><span class="status">In Planung</span></div>
           </div>
-          <a class="lounge-door" href="feierabend/index.html" aria-label="Feierabend öffnen"><svg aria-hidden="true"><use href="#moon"/></svg></a>
         </section>
       </div>
-
-      <nav class="panel quick" aria-label="Schnelleinstiege">
-        <h2><svg class="section-icon"><use href="#bolt"/></svg>Schnelleinstiege</h2>
-        <a class="button" href="#labore"><svg><use href="#flask"/></svg>Labore öffnen</a>
-        <a class="button" href="https://pt-dbr.github.io/waldruhe/"><svg><use href="#headphones"/></svg>Waldruhe</a>
-        <a class="button" href="https://pt-dbr.github.io/Teachertime/"><svg><use href="#clock"/></svg>Zeit erfassen</a>
-        <a class="button" href="#hilfe"><svg><use href="#info"/></svg>Hilfe</a>
-      </nav>
-
-      <section class="panel details-panel" id="labore" aria-labelledby="katalog-titel">
-        <h2 id="katalog-titel">Alle Labore</h2>
-        <div class="filters" id="filters" hidden>
-          <label>Fach <select id="fach"><option value="">Alle Fächer</option><option value="informatik">Informatik</option><option value="mathe">Mathematik</option><option value="natur">Naturwissenschaften</option></select></label>
-          <label>Status <select id="status"><option value="">Alle Status</option><option value="bestand">Bestehende Labore</option><option value="geplant">Geplant</option></select></label>
-        </div>
-        <p id="filter-count" class="sr-only" role="status"></p>
-        <ul class="catalog" id="catalog">
-          <li data-fach="informatik" data-status="bestand"><a href="ki/index.html">KI-Labor</a><span>Informatik</span></li>
-          <li data-fach="informatik" data-status="bestand"><a href="chiffre/index.html">Chiffre-Labor</a><span>Informatik</span></li>
-          <li data-fach="informatik mathe" data-status="bestand"><a href="bits/index.html">Bits &amp; Binärzahlen</a><span>Informatik · Mathematik · Klasse 5–9</span></li>
-          <li data-fach="mathe" data-status="geplant"><strong>Brüche</strong><span>Mathematik</span><span class="status">Geplant</span></li>
-          <li data-fach="natur" data-status="geplant"><strong>Virtuelle Experimente</strong><span>Naturwissenschaften</span><span class="status">Geplant</span></li>
-        </ul>
-        <p id="no-results" hidden>Zu dieser Auswahl gibt es keine Labore.</p>
-      </section>
-
-      <section class="panel details-panel" id="foerderung" aria-labelledby="foerder-titel">
-        <h2 id="foerder-titel">Förderung</h2>
-        <p>Freiwillige Lernhilfen findest du direkt bei den Aufgaben im <a class="text-link" href="bits/index.html">Bits-Labor</a>, im <a class="text-link" href="ki/index.html">KI-Labor</a> und im <a class="text-link" href="chiffre/index.html">Chiffre-Labor</a>.</p>
-        <div class="bridges">
-          <article><h3>Sprachbrücke</h3><p>Fachwörter erklärt, einfachere Aufträge und Satzanfänge.</p></article>
-          <article><h3>Lernbrücke</h3><p>Anleitungen in kleinen Schritten und Tipps zum Weiterarbeiten.</p></article>
-          <article><h3>Meine Lernpause</h3><p>Eine freiwillige Pause mit einfachem Rückweg zur Aufgabe.</p></article>
-        </div>
-      </section>
-
-      <section class="panel details-panel" id="hilfe" aria-labelledby="hilfe-titel">
-        <h2 id="hilfe-titel">Über &amp; Hilfe</h2>
-        <details><summary>Wie starte ich ein Labor?</summary><p>Wähle im Katalog ein bestehendes Labor. Der Link führt direkt zur jeweiligen Anwendung.</p></details>
-        <details><summary>Welche Daten nutzt das Portal?</summary><p>Das Portal hat keine Konten und speichert keine Namen, Noten, Arbeitszeiten oder Lernverläufe. Die verlinkten Werkzeuge laufen als eigenständige Anwendungen.</p></details>
+      <section class="panel portal-menu-bar" aria-label="Portalmenüs">
+        <details class="portal-menu" id="schnelleinstiege" name="portal-menues">
+          <summary><svg aria-hidden="true"><use href="#bolt"/></svg>Schnelleinstiege</summary>
+          <div class="portal-menu-body">
+            <ul><li><a href="ki/index.html">KI-Lab</a></li><li><a href="chiffre/index.html">Chiffre-Lab</a></li><li><a href="bits/index.html">Bits &amp; Binärzahlen</a></li><li><a href="feierabend/index.html">Teacher Lounge</a></li><li><a href="https://pt-dbr.github.io/Teachertime/">Arbeitszeiterfassung</a></li><li><a href="https://pt-dbr.github.io/waldruhe/">Silence Tool</a></li></ul>
+          </div>
+        </details>
+        <details class="portal-menu" id="labore" name="portal-menues">
+          <summary><svg aria-hidden="true"><use href="#grid"/></svg>Alle Labore</summary>
+          <div class="portal-menu-body">
+            <section><h3><a href="faecher/informatik.html">Informatik</a></h3><ul><li><a href="ki/index.html">KI-Lab</a></li><li><a href="chiffre/index.html">Chiffre-Lab</a></li><li><a href="bits/index.html">Bits &amp; Binärzahlen</a></li></ul></section>
+            <section><h3><a href="faecher/mathematik.html">Mathematik</a></h3><ul><li>Brüche <span class="status">In Planung</span></li><li>Proportionale Zuordnungen <span class="status">In Planung</span></li><li>Geometrie <span class="status">In Planung</span></li></ul></section>
+            <section><h3><a href="faecher/physik.html">Physik</a></h3><ul><li>Stromkreise <span class="status">In Planung</span></li><li>Kräfte und Hebel <span class="status">In Planung</span></li><li>Licht und Optik <span class="status">In Planung</span></li></ul></section>
+          </div>
+        </details>
+        <details class="portal-menu" id="foerderung" name="portal-menues">
+          <summary><svg aria-hidden="true"><use href="#book"/></svg>Förderung</summary>
+          <div class="portal-menu-body">
+            <p>Freiwillige Lernhilfen findest du direkt bei den Aufgaben im <a href="bits/index.html">Bits-Lab</a>, im <a href="ki/index.html">KI-Lab</a> und im <a href="chiffre/index.html">Chiffre-Lab</a>.</p>
+            <dl><dt>Sprachbrücke</dt><dd>Fachwörter erklärt, einfachere Aufträge und Satzanfänge.</dd><dt>Lernbrücke</dt><dd>Anleitungen in kleinen Schritten und Tipps zum Weiterarbeiten.</dd><dt>Meine Lernpause</dt><dd>Eine freiwillige Pause mit einfachem Rückweg zur Aufgabe.</dd></dl>
+          </div>
+        </details>
+        <details class="portal-menu" id="hilfe" name="portal-menues">
+          <summary><svg aria-hidden="true"><use href="#info"/></svg>Über &amp; Hilfe</summary>
+          <div class="portal-menu-body">
+            <h3>Wie starte ich ein Labor?</h3><p>Wähle ein Fachportal oder öffne ein Labor direkt über „Alle Labore“.</p>
+            <h3>Welche Daten nutzt das Portal?</h3><p>Das Portal hat keine Konten und speichert keine Namen, Noten, Arbeitszeiten oder Lernverläufe. Die verlinkten Werkzeuge laufen als eigenständige Anwendungen.</p>
+            <p><a href="rechtliches.html#impressum">Impressum</a> · <a href="rechtliches.html#datenschutz">Datenschutz</a></p>
+          </div>
+        </details>
       </section>
     </div>
   </main>

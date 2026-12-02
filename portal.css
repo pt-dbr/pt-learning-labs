@@ -99,3 +99,30 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
 }
 .lounge-door { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; margin: .3rem 0 0 auto; color: var(--accent); border-radius: .55rem; }
 .lounge-door:hover { background: var(--tile); }
+.subject-tiles .tile { min-height: 7rem; }
+.teacher-links .row > strong { margin-inline-start: 0; }
+.portal-menu-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; align-items: start; padding: .7rem; }
+.portal-menu { min-width: 0; padding: 0; border: 1px solid var(--border); border-radius: .65rem; background: var(--tile); }
+.portal-menu > summary { display: flex; align-items: center; gap: .5rem; min-height: 2.85rem; padding: .55rem .7rem; font-weight: 650; list-style: none; }
+.portal-menu > summary::-webkit-details-marker { display: none; }
+.portal-menu > summary::after { content: ''; width: .43rem; height: .43rem; margin-inline-start: auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; }
+.portal-menu[open] > summary::after { transform: rotate(225deg); }
+.portal-menu > summary svg, .portal-menu a { color: var(--accent); }
+.portal-menu > summary:hover, .portal-menu[open] > summary { color: var(--accent); }
+.portal-menu-body { padding: .7rem; border-top: 1px solid var(--border); }
+.portal-menu-body a { text-decoration: underline; text-underline-offset: .15em; }
+.portal-menu-body h3, .portal-menu-body dt { font-weight: 700; }
+.portal-menu-body h3:not(:first-child), .portal-menu-body section + section, .portal-menu-body dt:not(:first-child) { margin-top: .65rem; }
+.portal-menu-body dt, .portal-menu-body dd, .portal-menu-body ul { margin-inline: 0; }
+.portal-menu-body ul { margin-block: .2rem; padding-inline-start: 1.15rem; }
+.portal-menu-body li { margin-block: .25rem; }
+.portal-menu-body .status { display: inline-block; }
+.subject-page { padding-block: clamp(1.2rem, 4vw, 2.5rem); min-height: min(52vh, 30rem); align-content: start; }
+.subject-page h1 { font-weight: 700; }
+.subject-page .subject-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.planned-subjects { columns: 3 12rem; margin: 0; padding-inline-start: 1.25rem; }
+.planned-subjects li { break-inside: avoid; margin-block: .2rem .55rem; }
+@media (max-width: 53rem) { .portal-menu-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) {
+  .portal-menu-bar, .subject-page .subject-tiles { grid-template-columns: minmax(0, 1fr); }
+}
