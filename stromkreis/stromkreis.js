@@ -11,8 +11,12 @@ let baseline = blank();
 let mode = 'frei';
 let pendingType;
 let pendingPort;
+let cableCorners = [];
+let junctionTool = false;
 let selected;
 let drag;
+let cableDrag;
+let suppressCableClick = false;
 let held;
 const back = [];
 const forward = [];
@@ -173,8 +177,8 @@ $('check-task').addEventListener('click', () => {
     return;
   }
   const task = tasksByMode[mode][Number($('tasks').value)];
-  const stockInvalid = mode === 'kiste' && (state.wires.length > 8 || state.parts.some(part =>
-    !limited[part.type] || state.parts.filter(item => item.type === part.type).length > limited[part.type]));
+  const stockInvalid = mode === 'kiste' && (state.wires.length > 8 || state.parts.some(part => !part.inline && (
+    !limited[part.type] || state.parts.filter(item => item.type === part.type).length > limited[part.type])));
   $('task-result').textContent = stockInvalid ? 'Verwende nur die Bauteile und Kabel aus der Experimentierkiste.' :
     task[4](state) || 'Deine Schaltung erfüllt den Auftrag. Halte deine Beobachtung im Protokoll fest.';
 });
@@ -208,6 +212,14 @@ function canAdd(type) {
     state.parts.filter(part => part.type === type).length < (limited[type] ?? 0)) &&
     (mode !== 'eigene' || state.parts.filter(part => part.type === type).length < customTask.stock[type]);
 }
+const grid = 20;
+const snap = value => Math.round(value / grid) * grid;
+function snappedPoint(point) {
+  return {x: Math.max(grid, Math.min(760 - grid, snap(point.x))), y: Math.max(grid, Math.min(490 - grid, snap(point.y)))};
+}
+function wireLimit() {
+  return mode === 'kiste' ? 8 : mode === 'eigene' ? customTask.maxWires : 48;
+}
 function place(type, point) {
   if (!canAdd(type)) {
     note('Für dieses Bauteil ist im aktuellen Aufbau kein Platz mehr.');
@@ -229,7 +241,8 @@ function clampPoint({x, y}) {
 function terminal(part, port) {
   const [x, y] = portPosition(part.type, port);
   const angle = part.r * Math.PI / 180;
-  return {x: part.x + x * Math.cos(angle) - y * Math.sin(angle), y: part.y + x * Math.sin(angle) + y * Math.cos(angle)};
+  return {x: part.x + Math.round(x * Math.cos(angle) - y * Math.sin(angle)),
+    y: part.y + Math.round(x * Math.sin(angle) + y * Math.cos(angle))};
 }
 function endpoint(id) {
   const [part, port] = id.split(':').map(Number);
@@ -238,7 +251,12 @@ function endpoint(id) {
 function connect(id) {
   if (!pendingPort || id === pendingPort) {
     pendingPort = pendingPort ? undefined : id;
-    note(pendingPort ? 'Wähle jetzt die zweite Buchse.' : 'Buchsenauswahl aufgehoben.');
+    if (pendingPort) {
+      const partId = Number(id.split(':')[0]);
+      if (state.parts.some(part => part.id === partId && part.type === 'junction')) selected = {part: partId};
+    }
+    cableCorners = [];
+    note(pendingPort ? 'Setze bei Bedarf Ecken am Raster oder wähle direkt die zweite Buchse.' : 'Buchsenauswahl aufgehoben.');
     render();
     return;
   }
@@ -246,27 +264,88 @@ function connect(id) {
     note('Diese beiden Buchsen sind bereits verbunden.');
     return;
   }
-  if (state.wires.length >= (mode === 'kiste' ? 8 : mode === 'eigene' ? customTask.maxWires : 48)) {
+  if (state.wires.length >= wireLimit()) {
     note('Alle verfügbaren Kabel sind bereits verwendet.');
     return;
   }
-  const wire = {a: pendingPort, b: id, color: $('wire-color').value};
+  const wire = {a: pendingPort, b: id, color: $('wire-color').value, points: cableCorners};
+  cableCorners = [];
   pendingPort = undefined;
   edit(() => state.wires.push(wire));
   note('Kabel verbunden.');
 }
 
+function orthogonalPoints(start, corners, end) {
+  const points = [start];
+  for (const point of [...corners, end]) {
+    const previous = points.at(-1);
+    if (Math.abs(previous.x - point.x) > .001 && Math.abs(previous.y - point.y) > .001) {
+      const mid = snap((previous.x + point.x) / 2);
+      points.push({x: mid, y: previous.y}, {x: mid, y: point.y});
+    }
+    points.push(point);
+  }
+  return points;
+}
+function pathOf(points) {
+  return points.map((point, index) => (index ? 'L' : 'M') + point.x + ' ' + point.y).join(' ');
+}
+function route(wire) {
+  return orthogonalPoints(endpoint(wire.a), wire.points ?? [], endpoint(wire.b));
+}
+function addJunction(index, cursor) {
+  if (state.wires.length >= wireLimit() || state.parts.length >= 24) {
+    note('Für diese Abzweigung brauchst du noch Platz für einen Knoten und ein Kabelstück.');
+    return;
+  }
+  const wire = state.wires[index];
+  const points = route(wire);
+  const segments = points.slice(1).map((b, i) => {
+    const a = points[i];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const length = Math.hypot(dx, dy);
+    if (length < 20) return null;
+    const distance = cursor ? ((cursor.x - a.x) * dx + (cursor.y - a.y) * dy) / length : length / 2;
+    const axisStart = Math.abs(dx) > Math.abs(dy) ? a.x : a.y;
+    const direction = Math.sign(dx || dy);
+    const along = (snap(axisStart + direction * distance) - axisStart) * direction;
+    if (along < 8 || along > length - 8) return null;
+    const point = {x: a.x + dx * along / length, y: a.y + dy * along / length};
+    return {i, point, rank: cursor ? Math.hypot(cursor.x - point.x, cursor.y - point.y) : -length};
+  }).filter(Boolean).sort((a, b) => a.rank - b.rank);
+  const segment = segments[0];
+  if (!segment || (cursor && segment.rank > 22)) {
+    note('Wähle ein freies Stück Kabel mit etwas Abstand zu Buchsen und Ecken.');
+    return;
+  }
+  const id = Math.max(0, ...state.parts.map(part => part.id)) + 1;
+  const port = id + ':0';
+  edit(() => {
+    state.parts.push({id, type: 'junction', ...segment.point, r: 0, inline: true});
+    state.wires.splice(index, 1,
+      {...wire, b: port, points: points.slice(1, segment.i + 1)},
+      {...wire, a: port, points: points.slice(segment.i + 1, -1)});
+    junctionTool = false;
+    pendingPort = port;
+    selected = {part: id};
+    cableCorners = [];
+  });
+  note('Kabelknoten gesetzt. Wähle eine Buchse, um dort einen neuen Zweig anzuschließen.');
+}
 function wireMarkup(wire, index, schematic, interactive) {
-  const a = endpoint(wire.a), b = endpoint(wire.b);
-  const mid = (a.x + b.x) / 2;
-  const d = schematic ? 'M'+a.x+' '+a.y+' H'+mid+' V'+b.y+' H'+b.x :
-    'M'+a.x+' '+a.y+' C'+mid+' '+(a.y+32)+' '+mid+' '+(b.y+32)+' '+b.x+' '+b.y;
+  const d = pathOf(route(wire));
   return '<path class="wire-outline" d="'+d+'"/><path class="wire'+(selected?.wire === index ? ' selected-wire' : '')+'" stroke="'+(schematic ? '#314d58' : colors[wire.color])+'" d="'+d+'"/>'+
     (interactive ? '<path class="wire-target" d="'+d+'" data-wire="'+index+'" role="button" tabindex="0" aria-label="Kabel '+(index+1)+' auswählen"/>' : '');
 }
 function partMarkup(part, schematic, interactive, power) {
   const def = circuitParts[part.type];
   const strength = Math.min(1, Math.max(0, power[part.id] ?? 0));
+  if (part.inline) {
+    const id = part.id + ':0';
+    const attrs = interactive ? ' data-port="'+id+'" tabindex="0" role="button" aria-label="Kabelknoten '+part.id+'"' : '';
+    return '<g transform="translate('+part.x+' '+part.y+')"><circle class="junction-target" r="13"'+attrs+'/>'+
+      '<circle class="junction-dot'+(id === pendingPort ? ' active-terminal' : '')+'" r="5"/></g>';
+  }
   const ports = Array.from({length: def.ports}, (_, index) => {
     const [x,y] = portPosition(part.type, index);
     const id = part.id + ':' + index;
@@ -285,7 +364,10 @@ function partMarkup(part, schematic, interactive, power) {
     '<text class="part-label" text-anchor="middle" y="51">'+(part.type === 'sample' ? part.material : def.name)+(part.broken ? ' · defekt' : '')+'</text></g>';
 }
 function draw(target, schematic, interactive, power) {
-  target.innerHTML = state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
+  const patternId = target.id + '-grid';
+  target.innerHTML = '<defs><pattern id="'+patternId+'" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid-dot" cx="0" cy="0" r="1.6"/></pattern></defs><rect class="board-grid" width="760" height="490" fill="url(#'+patternId+')"/>' +
+    state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
+    (interactive && pendingPort ? '<path id="cable-preview" class="cable-preview" d="'+pathOf(orthogonalPoints(endpoint(pendingPort), cableCorners, cableCorners.at(-1) ?? endpoint(pendingPort)))+'"/>' : '') +
     state.parts.map(part => partMarkup(part, schematic, interactive, power)).join('');
 }
 function render() {
@@ -305,6 +387,7 @@ function render() {
   $('circuit-status').textContent = state.tripped ? 'Virtuelle Sicherung ausgelöst. Prüfe auf Kurzschluss oder zu hohe Belastung.' :
     Object.values(electrical.power).some(value => value > .035) ? 'Mindestens ein Verbraucher erhält elektrische Energie.' : 'Im Moment ist kein Verbraucher aktiv.';
   $('protection').hidden = !state.tripped;
+  $('wire-junction').setAttribute('aria-pressed', String(junctionTool));
   $('undo').disabled = back.length === 0;
   $('redo').disabled = forward.length === 0;
   for (const button of $('kit').querySelectorAll('button')) {
@@ -316,7 +399,7 @@ function render() {
   const wire = selected?.wire;
   $('selection').hidden = !part && wire === undefined;
   $('selection-title').textContent = part ? circuitParts[part.type].name : 'Kabel '+(wire + 1);
-  $('rotate').hidden = $('duplicate').hidden = !part;
+  $('rotate').hidden = $('duplicate').hidden = !part || part.inline;
   $('rotate').disabled = Boolean(part?.locked);
   $('remove').disabled = Boolean(part?.locked);
   $('lock-part').hidden = !part || mode === 'eigene';
@@ -351,6 +434,11 @@ window.addEventListener('keyup', event => { if ([' ', 'Enter'].includes(event.ke
 
 board.addEventListener('pointerdown', event => {
   if (event.button !== 0) return;
+  const port = event.target.closest('[data-port]');
+  if (port && !junctionTool) {
+    cableDrag = {id: port.dataset.port, pointer: event.pointerId, x: event.clientX, y: event.clientY};
+    return;
+  }
   const toggle = event.target.closest('[data-toggle]');
   if (toggle && state.parts.find(part => part.id === Number(toggle.dataset.toggle))?.type === 'button') {
     event.preventDefault();
@@ -364,6 +452,17 @@ board.addEventListener('pointerdown', event => {
   drag = {part, start: pointAt(event), x: part.x, y: part.y, previous: copy(state), pointer: event.pointerId, moved: false};
 });
 board.addEventListener('pointermove', event => {
+  if (cableDrag?.pointer === event.pointerId && !pendingPort &&
+      Math.hypot(event.clientX - cableDrag.x, event.clientY - cableDrag.y) > 10) {
+    connect(cableDrag.id);
+    board.setPointerCapture(event.pointerId);
+  }
+  const preview = $('cable-preview');
+  if (preview && pendingPort) {
+    const port = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-port]');
+    const end = port?.dataset.port ? endpoint(port.dataset.port) : snappedPoint(pointAt(event));
+    preview.setAttribute('d', pathOf(orthogonalPoints(endpoint(pendingPort), cableCorners, end)));
+  }
   if (!drag || drag.pointer !== event.pointerId) return;
   const cursor = pointAt(event);
   const x = drag.x + cursor.x - drag.start.x;
@@ -375,13 +474,21 @@ board.addEventListener('pointermove', event => {
   Object.assign(drag.part, clampPoint({x, y}));
   render();
 });
-board.addEventListener('pointerup', () => {
+board.addEventListener('pointerup', event => {
+  if (cableDrag?.pointer === event.pointerId && Math.hypot(event.clientX - cableDrag.x, event.clientY - cableDrag.y) > 10) {
+    const port = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-port]');
+    if (pendingPort && port?.dataset.port && port.dataset.port !== pendingPort) connect(port.dataset.port);
+    suppressCableClick = true;
+    setTimeout(() => { suppressCableClick = false; }, 0);
+  }
+  cableDrag = undefined;
   if (drag?.moved) record(drag.previous);
   drag = undefined;
   $('undo').disabled = back.length === 0;
   $('redo').disabled = forward.length === 0;
 });
 board.addEventListener('pointercancel', () => {
+  cableDrag = undefined;
   if (drag?.moved) {
     state = drag.previous;
     render();
@@ -389,16 +496,25 @@ board.addEventListener('pointercancel', () => {
   drag = undefined;
 });
 
-function activate(target) {
+function activate(target, cursor) {
   if (target.dataset.port) connect(target.dataset.port);
   else if (target.dataset.toggle && state.parts.find(part => part.id === Number(target.dataset.toggle)).type !== 'button') operate(Number(target.dataset.toggle), true);
   else if (target.dataset.part) { selected = {part: Number(target.dataset.part)}; render(); }
-  else if (target.dataset.wire !== undefined) { selected = {wire: Number(target.dataset.wire)}; render(); }
+  else if (target.dataset.wire !== undefined) {
+    const index = Number(target.dataset.wire);
+    if (junctionTool) addJunction(index, cursor);
+    else { selected = {wire: index}; render(); }
+  }
 }
 board.addEventListener('click', event => {
+  if (suppressCableClick) return;
   const target = event.target.closest('[data-port],[data-part],[data-wire],[data-toggle]');
-  if (target) activate(target);
+  if (target) activate(target, pointAt(event));
   else if (pendingType) place(pendingType, clampPoint(pointAt(event)));
+  else if (pendingPort && cableCorners.length < 24) {
+    cableCorners.push(snappedPoint(pointAt(event)));
+    render();
+  }
 });
 board.addEventListener('keydown', event => {
   const target = event.target;
@@ -451,7 +567,20 @@ $('zoom').onchange = () => {
   board.style.width = plan.style.width = width;
 };
 $('night').onchange = () => $('board-scroll').classList.toggle('night', $('night').checked);
-$('cancel').onclick = () => { pendingPort = pendingType = selected = undefined; note('Auswahl aufgehoben.'); render(); };
+$('wire-junction').onclick = () => {
+  junctionTool = !junctionTool;
+  pendingPort = pendingType = undefined;
+  cableCorners = [];
+  note(junctionTool ? 'Wähle das Kabel, auf dem du verzweigen möchtest.' : 'Kabelknoten-Werkzeug ausgeschaltet.');
+  render();
+};
+$('cancel').onclick = () => {
+  pendingPort = pendingType = selected = undefined;
+  junctionTool = false;
+  cableCorners = [];
+  note('Auswahl aufgehoben.');
+  render();
+};
 $('rotate').onclick = () => edit(() => { const part = selectedPart(); part.r = (part.r + 90) % 360; });
 $('duplicate').onclick = () => {
   const part = selectedPart();
@@ -495,7 +624,9 @@ function validate(raw) {
         ![0,90,180,270].includes(part.r)) throw Error();
     ids.add(part.id);
     for (let i=0; i<circuitParts[part.type].ports; i++) ports.add(part.id+':'+i);
-    return {id: part.id, type: part.type, ...clampPoint(part), r: part.r, on: part.type !== 'button' && part.on === true,
+    const inline = part.type === 'junction' && part.inline === true;
+    const point = inline ? {x: Math.max(0, Math.min(760, part.x)), y: Math.max(0, Math.min(490, part.y))} : clampPoint(part);
+    return {id: part.id, type: part.type, ...point, r: part.r, inline, on: part.type !== 'button' && part.on === true,
       broken: part.broken === true, locked: part.locked === true,
       ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {})};
   });
@@ -505,7 +636,10 @@ function validate(raw) {
     const id = [wire.a, wire.b].sort().join('-');
     if (links.has(id)) throw Error();
     links.add(id);
-    return {a: wire.a,b: wire.b,color: wire.color};
+    const points = wire.points ?? [];
+    if (!Array.isArray(points) || points.length > 80 || points.some(point => !point ||
+        !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 760 || point.y < 0 || point.y > 490)) throw Error();
+    return {a: wire.a,b: wire.b,color: wire.color,points: points.map(({x,y}) => ({x,y}))};
   });
   return {parts,wires,tripped: raw.tripped === true};
 }
@@ -594,7 +728,7 @@ function parseTask(raw) {
   const stock = Object.fromEntries(stockInputs.map(([type]) => {
     const count = raw.stock[type];
     if (!Number.isInteger(count) || count < 0 || count > 24 ||
-        circuit.parts.filter(part => part.type === type).length > count) throw Error();
+        circuit.parts.filter(part => part.type === type && !part.inline).length > count) throw Error();
     return [type, count];
   }));
   if (!raw.title.trim() || !raw.text.trim() || raw.title.length > 80 || raw.text.length > 800 || raw.hint.length > 400 ||

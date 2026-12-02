@@ -92,3 +92,14 @@
 .teacher-stock input { width: 3.8rem; }
 .teacher-builder input:not([type=checkbox]) { font: inherit; max-width: 100%; }
 @media print { .teacher-builder { display: none; } }
+#board, #plan { background-image: none; }
+.grid-dot { fill: #a6babb; stroke: none; }
+.board-grid, .cable-preview, .junction-dot { pointer-events: none; }
+.wire, .wire-outline, .cable-preview { stroke-linecap: round; stroke-linejoin: round; }
+.cable-preview { fill: none; stroke: #498b87; stroke-width: 4px; stroke-dasharray: 8 5; }
+.junction-target { fill: transparent; stroke: none; cursor: crosshair; }
+.junction-target:focus-visible { stroke: #a66222; stroke-width: 2px; }
+.junction-dot { fill: #254c52; stroke: #f7fbfa; stroke-width: 1.5px; }
+.junction-dot.active-terminal { fill: #ffd785; stroke: #864821; }
+#board [data-port] { touch-action: none; }
+#wire-junction[aria-pressed=true] { border-color: #b4e5da; box-shadow: inset 0 0 0 1px #b4e5da; }

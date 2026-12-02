@@ -7,10 +7,10 @@
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
-  <link rel="stylesheet" href="stromkreis.css">
+  <link rel="stylesheet" href="stromkreis.css?v=2">
   <script defer src="simulation.js"></script>
   <script defer src="bauteile.js"></script>
-  <script defer src="stromkreis.js"></script>
+  <script defer src="stromkreis.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -63,9 +63,10 @@
         </div>
         <div class="board-scroll" id="board-scroll"><svg id="board" viewBox="0 0 760 490" aria-label="Interaktive Arbeitsfläche"></svg></div>
         <div class="board-scroll" id="plan-wrap" hidden><h3>Schaltplan</h3><svg id="plan" viewBox="0 0 760 490" role="img" aria-label="Schaltplan der aktuellen Schaltung"></svg></div>
-        <p id="action-note" class="action-note" aria-live="polite">Zum Verbinden nacheinander zwei Buchsen auswählen.</p>
+        <p id="action-note" class="action-note" aria-live="polite">Wähle die erste Buchse. Tippe bei Bedarf auf das Raster, um Ecken zu setzen. Wähle zum Abschluss die zweite Buchse.</p>
         <div class="tools">
           <label>Kabelfarbe <select id="wire-color"><option value="red">Rot</option><option value="blue">Blau</option><option value="black">Schwarz</option><option value="green">Grün</option></select></label>
+          <button type="button" id="wire-junction" aria-pressed="false">Kabelknoten setzen</button>
           <button type="button" id="cancel">Auswahl aufheben</button><button type="button" id="protection" hidden>Virtuelle Sicherung zurücksetzen</button>
         </div>
         <p id="circuit-status" role="status"></p>
