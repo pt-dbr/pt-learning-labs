@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="bits.css?v=12">
   <script src="bits.js?v=5" defer></script>
   <link rel="stylesheet" href="../pt-header.css">
+  <link rel="stylesheet" href="../lab-qr.css">
+  <script defer src="../lab-qr.js"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -26,6 +28,18 @@
       <a href="../index.html#hilfe"><svg aria-hidden="true"><use href="#info"/></svg>Über &amp; Hilfe</a>
     </nav>
   </header>
+  <div class="lab-qr-tools" hidden>
+    <button id="open-lab-qr" type="button" aria-haspopup="dialog" aria-controls="lab-qr">QR-Code für die Tafel</button>
+  </div>
+  <dialog class="lab-qr" id="lab-qr" aria-labelledby="lab-qr-title">
+    <div class="lab-qr-heading">
+      <h2 id="lab-qr-title">Bits und Binärzahlen</h2>
+      <button id="close-lab-qr" type="button" autofocus>Schließen</button>
+    </div>
+    <p>Scanne den QR-Code mit der Kamera deines iPads.</p>
+    <img class="lab-qr-image" src="../assets/qr-bits.svg" alt="QR-Code zum Labor Bits und Binärzahlen">
+    <a class="lab-qr-link" href="https://pt-dbr.github.io/pt-learning-labs/bits/">https://pt-dbr.github.io/pt-learning-labs/bits/</a>
+  </dialog>
   <main class="lab" id="inhalt" tabindex="-1">
     <div class="lab-intro" id="werkstatt">
       <h1>Bits &amp; Binärzahlen</h1>
