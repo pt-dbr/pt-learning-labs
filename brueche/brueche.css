@@ -1,0 +1,28 @@
+.fraction-lab { max-width: 76rem; }
+.fraction-heading { padding-block: 1rem .25rem; }
+.fraction-heading h1 { font-weight: 750; }
+.fraction-heading p { color: var(--accent); margin: .25rem 0; }
+.fraction-work h2 { margin-bottom: .45rem; }
+.fraction-work button { border-color: #768791; cursor: pointer; }
+.fraction-work button:disabled { opacity: .6; cursor: default; }
+.fraction-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 21rem); gap: .75rem; align-items: start; margin-top: .8rem; }
+.fraction-stage, .kgv-box { background: var(--bg); border: 1px solid var(--border); border-radius: .65rem; padding: .8rem; margin-bottom: .65rem; }
+.kgv-box { border-color: #927446; }
+.kgv-box label, .factor-pair label { display: grid; gap: .25rem; }
+.kgv-box input { margin-block: .35rem; }
+.fraction-work input { width: 5.4rem; max-width: 100%; padding: .4rem; border: 1px solid #768791; border-radius: .4rem; min-height: 44px; background: var(--raised); color: var(--text); font: inherit; }
+.fraction-work input:read-only { border-color: var(--border); }
+.equation { display: flex; align-items: center; gap: clamp(.35rem, 2vw, .85rem); margin-block: .55rem; }
+.fraction { display: inline-grid; grid-template-columns: minmax(0, 5.4rem); gap: .25rem; text-align: center; }
+.fraction > :first-child { margin-bottom: .12rem; }
+.fraction > :nth-child(2) { border-top: 2px solid var(--accent); padding-top: .4rem; }
+.fraction output { min-height: 2.2rem; font-size: 1.2rem; }
+.equal, .operation, .mixed-sign { color: var(--accent); font-weight: 750; font-size: 1.45rem; }
+.factor-pair { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-bottom: .55rem; }
+.feedback { color: #ffd1a0; margin-top: .3rem; }
+.feedback:empty { display: none; }
+.complete { padding: .65rem; border: 1px solid #a48a61; border-radius: .55rem; color: var(--accent); }
+.fraction-work input.whole { font-size: 1.5rem; min-height: 3.4rem; width: 6rem; }
+.fraction-memory { background: #203633; border: .3rem solid #8c7353; }
+.fraction-memory p + p { margin-top: .35rem; }
+@media (max-width: 47rem) { .fraction-grid { grid-template-columns: 1fr; } .kgv-box { grid-row: 1; } }
