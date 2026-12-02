@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stromwerkstatt · Physik · PT-Learning-Labs</title>
+  <link rel="icon" href="../assets/pt-wabe.png">
+  <link rel="stylesheet" href="../portal.css?v=6">
+  <link rel="stylesheet" href="../pt-header.css">
+  <link rel="stylesheet" href="stromkreis.css">
+  <script defer src="simulation.js"></script>
+  <script defer src="bauteile.js"></script>
+  <script defer src="stromkreis.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><img src="../assets/pt-wabe.png" width="58" height="58" alt="PT"><span><strong>Learning-Labs</strong><small>eine Lernwelt für alle</small></span></a>
+    <nav aria-label="Navigation"><a href="../index.html">Start</a><a href="../faecher/physik.html" aria-current="location">Physik</a><a href="../index.html#foerderung">Förderung</a><a href="../index.html#lehrkraefte">Für Lehrkräfte</a><a href="../index.html#hilfe">Über &amp; Hilfe</a></nav>
+  </header>
+  <main class="layout circuit-lab" id="inhalt" tabindex="-1">
+    <section class="circuit-heading">
+      <p class="lab-grade">Physik · Klasse 5–6</p>
+      <h1>Die Stromwerkstatt</h1>
+      <p>Bauen · Verbinden · Schalten · Entdecken</p>
+    </section>
+    <section class="panel mode-panel" aria-label="Labormodus">
+      <div id="modes" class="mode-buttons">
+        <button type="button" data-mode="frei" aria-pressed="true">Frei experimentieren</button>
+        <button type="button" data-mode="forschen" aria-pressed="false">Forscheraufträge</button>
+        <button type="button" data-mode="detektiv" aria-pressed="false">Stromkreisdetektiv</button>
+        <button type="button" data-mode="challenge" aria-pressed="false">Challenge</button>
+        <button type="button" data-mode="kiste" aria-pressed="false">Experimentierkiste</button>
+        <button type="button" data-mode="eigene" aria-pressed="false" hidden>Eigener Auftrag</button>
+        <a class="button" href="#wissen">Physikwissen</a>
+      </div>
+      <div id="task-panel" hidden>
+        <label for="tasks">Auftrag auswählen</label><select id="tasks"></select>
+        <h2 id="task-title"></h2>
+        <p id="task-text"></p>
+        <details id="task-help"><summary>Freiwilliger Tipp</summary><p id="task-hint"></p></details>
+        <div class="tools">
+          <button type="button" id="start-task">Versuchsaufbau laden</button>
+          <button type="button" id="check-task">Schaltung prüfen</button>
+        </div>
+        <p id="task-result" role="status"></p>
+      </div>
+    </section>
+    <section class="circuit-desk" aria-label="Experimentierplatz">
+      <aside class="panel kit">
+        <h2>Experimentierkasten</h2>
+        <p>Bauteil wählen und auf die Arbeitsfläche tippen.</p>
+        <div id="kit" class="kit-grid"></div>
+        <p id="stock" aria-live="polite"></p>
+      </aside>
+      <div class="panel bench-panel">
+        <div class="bench-title"><h2>Arbeitsfläche</h2><label>Ansicht <select id="view"><option value="objects">Experiment</option><option value="symbols">Schaltplan</option><option value="both">Beide Ansichten</option></select></label></div>
+        <div class="tools">
+          <button type="button" id="undo">Rückgängig</button><button type="button" id="redo">Wiederholen</button>
+          <button type="button" id="clear">Leeren</button><button type="button" id="reset">Zurücksetzen</button>
+          <label>Zoom <select id="zoom"><option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option></select></label>
+          <label><input id="night" type="checkbox"> Nachtmodus</label>
+        </div>
+        <div class="board-scroll" id="board-scroll"><svg id="board" viewBox="0 0 760 490" aria-label="Interaktive Arbeitsfläche"></svg></div>
+        <div class="board-scroll" id="plan-wrap" hidden><h3>Schaltplan</h3><svg id="plan" viewBox="0 0 760 490" role="img" aria-label="Schaltplan der aktuellen Schaltung"></svg></div>
+        <p id="action-note" class="action-note" aria-live="polite">Zum Verbinden nacheinander zwei Buchsen auswählen.</p>
+        <div class="tools">
+          <label>Kabelfarbe <select id="wire-color"><option value="red">Rot</option><option value="blue">Blau</option><option value="black">Schwarz</option><option value="green">Grün</option></select></label>
+          <button type="button" id="cancel">Auswahl aufheben</button><button type="button" id="protection" hidden>Virtuelle Sicherung zurücksetzen</button>
+        </div>
+        <p id="circuit-status" role="status"></p>
+        <fieldset class="selection" id="selection" hidden>
+          <legend id="selection-title">Auswahl</legend>
+          <div class="tools">
+            <button type="button" id="rotate">90° drehen</button><button type="button" id="duplicate">Duplizieren</button>
+            <button type="button" id="operate">Schalten</button><button type="button" id="break-lamp">Glühfaden unterbrechen</button>
+            <button type="button" id="lock-part">Position sichern</button>
+            <label id="material-label">Material <select id="material"></select></label>
+            <button type="button" id="remove">Entfernen</button>
+          </div>
+        </fieldset>
+        <details><summary>Schaltung speichern oder weitergeben</summary>
+          <p>Speichern legt die Schaltung in diesem Browser ab. JSON-Dateien enthalten Bauteile und Verbindungen.</p>
+          <div class="tools"><button id="save" type="button">Lokal speichern</button><button id="load" type="button">Lokal laden</button><button id="json" type="button">JSON herunterladen</button><label>JSON laden <input id="import" type="file" accept=".json,application/json"></label><button id="png" type="button">Ansicht als PNG</button></div>
+        </details>
+      </div>
+    </section>
+    <section class="panel" id="wissen">
+      <h2>Physikwissen</h2>
+      <details open><summary>Was braucht die Lampe zum Leuchten?</summary><p>Eine Spannungsquelle treibt den Strom an. Damit Strom durch die Lampe fließt, braucht es einen geschlossenen Weg von einem Pol über die Lampe zum anderen Pol.</p><p>Verbinde die beiden Pole in einem echten Versuch nie direkt. In der Simulation schaltet dann eine virtuelle Schutzfunktion die Quellen aus. Verwende bei Schulversuchen nur dafür vorgesehene Geräte unter Aufsicht.</p></details>
+      <details><summary>Reihe oder parallel?</summary><p>In Reihe liegen die Lampen hintereinander im selben Stromweg. Wird dieser Weg unterbrochen, gehen beide Lampen aus.</p><p>Parallel liegen die Lampen in getrennten Zweigen zwischen denselben zwei Knoten. Wird ein Zweig unterbrochen, kann der andere weiterleuchten.</p></details>
+      <details><summary>Was vereinfacht das Modell?</summary><p>Das Labor rechnet mit Gleichspannung. Leitungen und geschlossene Schalter haben hier keinen Widerstand. Lampen, Summer und Motoren werden als feste Widerstände modelliert. Die Lampenhelligkeit folgt der elektrischen Leistung. Ein echter Glühfaden verändert seinen Widerstand beim Erwärmen. Motoranlauf und Geräusche werden hier vereinfacht beziehungsweise nicht simuliert.</p><p>Im Schaltplan markieren Buchsen und Verzweigungspunkte elektrische Verbindungen. Leitungen, die sich nur auf dem Bildschirm kreuzen, werden dadurch nicht verbunden.</p></details>
+    </section>
+    <details class="panel teacher-builder">
+      <summary>Lehrermodus · Eigenen Forscherauftrag vorbereiten</summary>
+      <p>Baue zuerst den gewünschten Startaufbau auf der Arbeitsfläche. Der Export enthält die Schaltung und deine Aufgabenangaben.</p>
+      <div class="protocol-grid">
+        <label>Titel <input id="teacher-title" maxlength="80"></label>
+        <label>Lösungskriterium <select id="teacher-check"><option value="lamp">Mindestens eine Lampe leuchtet</option><option value="and">UND-Schaltung mit zwei Hebelschaltern</option><option value="or">ODER-Schaltung mit zwei Hebelschaltern</option></select></label>
+        <label>Arbeitsauftrag <textarea id="teacher-task" maxlength="800" rows="2"></textarea></label>
+        <label>Hinweis <textarea id="teacher-hint" maxlength="400" rows="2"></textarea></label>
+        <label>Höchstens so viele Kabel <input id="teacher-wires" type="number" min="0" max="48" value="48"></label>
+        <label><span><input id="teacher-lock" type="checkbox"> Vorplatzierte Bauteile gegen Verschieben und Löschen sichern</span></label>
+      </div>
+      <fieldset><legend>Verfügbare Bauteile nach Stückzahl begrenzen</legend><div class="teacher-stock" id="teacher-stock"></div></fieldset>
+      <div class="tools"><button id="task-export" type="button">Forscherauftrag exportieren</button><label>Forscherauftrag laden <input id="task-import" type="file" accept=".json,application/json"></label></div>
+      <p id="teacher-result" role="status"></p>
+    </details>
+    <section class="panel protocol">
+      <h2>Experimentierprotokoll</h2>
+      <p>Die Eingaben bleiben im offenen Tab und werden mit der Schaltung gedruckt.</p>
+      <div class="protocol-grid">
+        <label>Forschungsfrage <textarea rows="2"></textarea></label><label>Vermutung <textarea rows="2"></textarea></label>
+        <label>Versuchsaufbau <textarea rows="2"></textarea></label><label>Beobachtung <textarea rows="2"></textarea></label>
+        <label>Ergebnis <textarea rows="2"></textarea></label>
+      </div>
+      <button type="button" id="print">Schaltung und Protokoll drucken</button>
+    </section>
+  </main>
+  <footer><a href="../faecher/physik.html">Zum Physikportal</a><a href="../rechtliches.html#impressum">Impressum</a><a href="../rechtliches.html#datenschutz">Datenschutz</a></footer>
+</body>
+</html>

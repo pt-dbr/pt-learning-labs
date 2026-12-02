@@ -1,0 +1,630 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const board = $('board');
+const plan = $('plan');
+const colors = {red: '#a43936', blue: '#225aaf', black: '#223341', green: '#227858'};
+const blank = () => ({parts: [], wires: [], tripped: false});
+const copy = value => JSON.parse(JSON.stringify(value));
+let state = blank();
+let baseline = blank();
+let mode = 'frei';
+let pendingType;
+let pendingPort;
+let selected;
+let drag;
+let held;
+const back = [];
+const forward = [];
+const limited = {battery: 1, lamp: 3, switch: 2};
+let customTask;
+const lampOn = (result, id) => (result.power[id] ?? 0) > .035;
+const lamps = circuit => circuit.parts.filter(part => part.type === 'lamp');
+const switches = circuit => circuit.parts.filter(part => part.type === 'switch');
+const lit = circuit => lamps(circuit).filter(part => lampOn(solveCircuit(circuit.parts, circuit.wires), part.id)).length;
+
+function preset(problem = '') {
+  const parts = [
+    {id: 1, type: 'battery', x: 340, y: 120, r: 0},
+    {id: 2, type: 'lamp', x: 590, y: 310, r: 90},
+    {id: 3, type: 'switch', x: 155, y: 310, r: 90, on: problem !== 'off'},
+  ];
+  if (problem === 'broken') parts[1].broken = true;
+  const wires = [
+    {a: '1:0', b: '3:0', color: 'red'},
+    {a: '3:1', b: '2:1', color: 'black'},
+    {a: '2:0', b: '1:1', color: 'blue'},
+  ];
+  if (problem === 'missing') wires.pop();
+  if (problem === 'short') wires.push({a: '1:0', b: '1:1', color: 'green'});
+  return {parts, wires, tripped: false};
+}
+
+function truthTable(circuit, expected) {
+  const inputs = switches(circuit);
+  const bulbs = lamps(circuit);
+  if (inputs.length !== 2 || bulbs.length !== 1) return 'Verwende genau zwei Hebelschalter und eine Lampe.';
+  for (const [a, b] of [[false, false], [false, true], [true, false], [true, true]]) {
+    const result = solveCircuit(circuit.parts, circuit.wires, {switches: {[inputs[0].id]: a, [inputs[1].id]: b}});
+    if (result.tripped) return 'Bei einer Schalterstellung löst die Sicherung aus. Prüfe, ob die Pole direkt verbunden sind.';
+    if (lampOn(result, bulbs[0].id) !== expected(a, b)) {
+      return 'Prüfe diese Stellung: erster Schalter ' + (a ? 'zu' : 'offen') + ', zweiter Schalter ' + (b ? 'zu' : 'offen') + '.';
+    }
+  }
+  return '';
+}
+
+function outage(circuit, remaining) {
+  if (lamps(circuit).length !== 2 || lit(circuit) !== 2) return 'Bring zuerst genau zwei Lampen zum Leuchten.';
+  for (const bulb of lamps(circuit)) {
+    const variant = copy(circuit);
+    variant.parts.find(part => part.id === bulb.id).broken = true;
+    if (lit(variant) !== remaining) return 'Prüfe, was beim Ausfall einer der beiden Lampen passiert.';
+  }
+  return '';
+}
+
+function controlledLoad(circuit, inputType, loadType) {
+  const control = circuit.parts.find(part => part.type === inputType);
+  const load = circuit.parts.find(part => part.type === loadType);
+  if (!control || !load) return 'Setze die beiden im Auftrag genannten Bauteile ein.';
+  const test = on => solveCircuit(circuit.parts, circuit.wires, {switches: {[control.id]: on}});
+  const open = test(false), closed = test(true);
+  return !open.tripped && !closed.tripped && !lampOn(open, load.id) && lampOn(closed, load.id)
+    ? '' : 'Prüfe, ob das Bedienelement den Verbraucher ein- und ausschaltet.';
+}
+
+function stairs(circuit) {
+  const controls = circuit.parts.filter(part => part.type === 'changeover');
+  const bulb = lamps(circuit)[0];
+  if (controls.length !== 2 || !bulb) return 'Verwende zwei Wechselschalter und eine Lampe.';
+  const cases = [[false, false], [false, true], [true, false], [true, true]].map(([a,b]) =>
+    solveCircuit(circuit.parts, circuit.wires, {switches: {[controls[0].id]: a, [controls[1].id]: b}}));
+  const values = cases.map(result => lampOn(result, bulb.id));
+  return cases.every(result => !result.tripped) && values[0] === values[3] && values[1] === values[2] && values[0] !== values[1]
+    ? '' : 'Das Umlegen jedes einzelnen Schalters soll den Lampenzustand ändern.';
+}
+
+function limitedCheck(circuit) {
+  const inputs = switches(circuit);
+  const bulbs = lamps(circuit);
+  if (inputs.length !== 2 || bulbs.length !== 3) return 'Du brauchst zwei Hebelschalter und drei Lampen.';
+  const group = {};
+  for (const [a, b] of [[false, false], [true, false], [false, true], [true, true]]) {
+    const result = solveCircuit(circuit.parts, circuit.wires, {switches: {[inputs[0].id]: a, [inputs[1].id]: b}});
+    if (result.tripped) return 'Prüfe auf einen Kurzschluss in einer der Schalterstellungen.';
+    group[Number(a) + '' + Number(b)] = bulbs.filter(bulb => lampOn(result, bulb.id)).map(bulb => bulb.id);
+  }
+  const separate = group['10'].every(id => !group['01'].includes(id));
+  return group['00'].length === 0 && group['11'].length === 3 && separate &&
+    [group['10'].length, group['01'].length].sort().join() === '1,2' ? '' : 'Prüfe beide Schalter einzeln. Eine Lampe soll nur zum einen Schalter gehören, die beiden anderen nur zum anderen.';
+}
+
+const tasksByMode = {
+  forschen: [
+    ['Es werde Licht!', 'Vermute, welche Verbindungen fehlen. Baue einen geschlossenen Stromkreis und halte fest, wann die Lampe leuchtet.', 'Verbinde jeden Pol der Batterie mit einer anderen Buchse der Lampe.', null, circuit => lit(circuit) ? '' : 'Die Lampe leuchtet noch nicht. Verfolge beide Leitungen.'],
+    ['Licht an, Licht aus', 'Baue einen Hebelschalter ein. Erkläre, was sich beim Öffnen ändert.', 'Setze den Schalter in eine Leitung zwischen Batterie und Lampe.', null, circuit => {
+      const input = switches(circuit)[0];
+      const bulb = lamps(circuit)[0];
+      if (!input || !bulb) return 'Setze einen Schalter und eine Lampe ein.';
+      const test = on => solveCircuit(circuit.parts, circuit.wires, {switches: {[input.id]: on}});
+      return !lampOn(test(false), bulb.id) && lampOn(test(true), bulb.id) ? '' : 'Vergleiche, ob der Schalter beide Zustände der Lampe steuert.';
+    }],
+    ['Die Klingel', 'Steuere den Summer mit einem Taster. Prüfe, wann die Anzeige am Summer erscheint.', 'Halte „Drücken“ am Taster kurz fest. Der Summer wird in dieser Simulation sichtbar angezeigt.', null, circuit => controlledLoad(circuit, 'button', 'buzzer')],
+    ['Zwei Lampen in Reihe', 'Setze zwei Lampen hintereinander. Prüfe den Aufbau mit zwei intakten Lampen. Unterbrich danach einen Glühfaden und beobachte die andere Lampe.', 'In einem unverzweigten Weg fließt der Strom durch beide Lampen.', null, circuit => outage(circuit, 0)],
+    ['Zwei Lampen parallel', 'Baue zwei Zweige. Unterbrich anschließend in einem Zweig den Glühfaden.', 'Jede Lampe braucht einen eigenen Weg zwischen denselben beiden Knoten.', null, circuit => outage(circuit, 1)],
+    ['Materialprobe', 'Setze eine Materialprobe in eine Leitung ein. Vergleiche Kupfer, Graphit und Kunststoff.', 'Markiere die Probe und wähle das Material unten aus.', null, circuit => circuit.parts.some(part => part.type === 'sample' && (solveCircuit(circuit.parts, circuit.wires).power[part.id] ?? 0) > 1e-6) ? '' : 'Teste zuerst einen Leiter in einem geschlossenen Stromkreis.'],
+  ],
+  detektiv: [
+    ['Der verschwundene Draht', 'Eine Lampe bleibt dunkel. Finde die unterbrochene Verbindung.', 'Verfolge die Leitungen an den Buchsen der Lampe.', 'missing'],
+    ['Der offene Kontakt', 'Eine Lampe bleibt dunkel. Prüfe die beweglichen Bauteile.', 'Schau auf die Stellung des Hebels.', 'off'],
+    ['Der kaputte Glühfaden', 'Alle Kabel sind gesteckt. Prüfe die Lampe.', 'Wähle die Lampe aus und repariere den Glühfaden.', 'broken'],
+    ['Der Kurzschluss', 'Die virtuelle Sicherung löst aus. Entferne die falsche Verbindung.', 'Suche den direkten Draht zwischen den Batteriepolen. Setze danach die Sicherung zurück.', 'short'],
+  ].map(task => [...task, circuit => lit(circuit) ? '' : 'Die Lampe bleibt dunkel. Verfolge den Weg zwischen den Polen noch einmal.']),
+  challenge: [
+    ['Zwei müssen zustimmen', 'Eine Lampe soll genau dann leuchten, wenn beide Hebelschalter geschlossen sind.', 'Wie viele Wege bleiben offen, wenn ein Schalter geöffnet ist?', null, circuit => truthTable(circuit, (a, b) => a && b)],
+    ['Einer reicht', 'Eine Lampe soll leuchten, wenn mindestens einer der beiden Hebelschalter geschlossen ist.', 'Überlege, wie zwei getrennte Wege zur Lampe aussehen könnten.', null, circuit => truthTable(circuit, (a, b) => a || b)],
+    ['Treppenhauslicht', 'Steuere eine Lampe mit zwei Wechselschaltern. Jeder Schalter soll die Lampe aus jeder Ausgangslage umschalten können.', 'Verbinde die beiden umschaltbaren Ausgänge mit den entsprechenden Buchsen am anderen Wechselschalter.', null, stairs],
+  ],
+  kiste: [
+    ['Zimmerbeleuchtung', 'Baue mit 1 Batterie, 3 Lampen, 2 Hebelschaltern und höchstens 8 Kabeln eine Beleuchtung. Ein Schalter steuert zwei Lampen zusammen, der andere die dritte unabhängig.', 'Plane zwei getrennte Wege und teste erst einen davon.', null, limitedCheck],
+  ],
+};
+
+function updateTask() {
+  const list = tasksByMode[mode];
+  const task = list?.[Number($('tasks').value)];
+  $('task-panel').hidden = !task;
+  if (!task) return;
+  $('task-title').textContent = task[0];
+  $('task-text').textContent = task[1];
+  $('task-hint').textContent = task[2];
+  $('task-help').open = false;
+  $('task-result').textContent = '';
+}
+
+function updateMode(next) {
+  if (next === 'eigene' && mode !== next) {
+    baseline = copy(customTask.circuit);
+    state = copy(baseline);
+    selected = pendingPort = pendingType = undefined;
+    back.length = forward.length = 0;
+  }
+  mode = next;
+  for (const button of $('modes').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  $('tasks').replaceChildren(...(tasksByMode[mode] ?? []).map((task, index) => new Option(task[0], index)));
+  updateTask();
+  render();
+}
+$('modes').addEventListener('click', event => {
+  const button = event.target.closest('button[data-mode]');
+  if (button) updateMode(button.dataset.mode);
+});
+$('tasks').addEventListener('change', updateTask);
+$('start-task').addEventListener('click', () => {
+  const task = tasksByMode[mode][Number($('tasks').value)];
+  baseline = mode === 'eigene' ? copy(customTask.circuit) : task[3] ? preset(task[3]) : blank();
+  replace(copy(baseline));
+  $('task-result').textContent = 'Der Versuchsaufbau ist geladen.';
+});
+$('check-task').addEventListener('click', () => {
+  if (state.tripped) {
+    $('task-result').textContent = 'Setze nach der Fehlerbehebung zuerst die virtuelle Sicherung zurück.';
+    return;
+  }
+  const task = tasksByMode[mode][Number($('tasks').value)];
+  const stockInvalid = mode === 'kiste' && (state.wires.length > 8 || state.parts.some(part =>
+    !limited[part.type] || state.parts.filter(item => item.type === part.type).length > limited[part.type]));
+  $('task-result').textContent = stockInvalid ? 'Verwende nur die Bauteile und Kabel aus der Experimentierkiste.' :
+    task[4](state) || 'Deine Schaltung erfüllt den Auftrag. Halte deine Beobachtung im Protokoll fest.';
+});
+
+function note(text) { $('action-note').textContent = text; }
+function record(snapshot = copy(state)) {
+  back.push(snapshot);
+  if (back.length > 50) back.shift();
+  forward.length = 0;
+}
+function replace(next) {
+  record();
+  state = next;
+  selected = pendingPort = pendingType = undefined;
+  render();
+}
+function edit(action) {
+  record();
+  action();
+  render();
+}
+function history(source, destination) {
+  if (!source.length) return;
+  destination.push(copy(state));
+  state = source.pop();
+  pendingPort = selected = undefined;
+  render();
+}
+function canAdd(type) {
+  return state.parts.length < 24 && (mode !== 'kiste' ||
+    state.parts.filter(part => part.type === type).length < (limited[type] ?? 0)) &&
+    (mode !== 'eigene' || state.parts.filter(part => part.type === type).length < customTask.stock[type]);
+}
+function place(type, point) {
+  if (!canAdd(type)) {
+    note('Für dieses Bauteil ist im aktuellen Aufbau kein Platz mehr.');
+    return;
+  }
+  const id = Math.max(0, ...state.parts.map(part => part.id)) + 1;
+  pendingType = pendingPort = undefined;
+  selected = {part: id};
+  edit(() => state.parts.push({id, type, ...point, r: 0, on: false, ...(type === 'sample' ? {material: 'Kupfer'} : {})}));
+  note(circuitParts[type].name + ' eingesetzt.');
+}
+function pointAt(event) {
+  const bounds = board.getBoundingClientRect();
+  return {x: (event.clientX - bounds.left) * 760 / bounds.width, y: (event.clientY - bounds.top) * 490 / bounds.height};
+}
+function clampPoint({x, y}) {
+  return {x: Math.max(64, Math.min(696, x)), y: Math.max(63, Math.min(427, y))};
+}
+function terminal(part, port) {
+  const [x, y] = portPosition(part.type, port);
+  const angle = part.r * Math.PI / 180;
+  return {x: part.x + x * Math.cos(angle) - y * Math.sin(angle), y: part.y + x * Math.sin(angle) + y * Math.cos(angle)};
+}
+function endpoint(id) {
+  const [part, port] = id.split(':').map(Number);
+  return terminal(state.parts.find(item => item.id === part), port);
+}
+function connect(id) {
+  if (!pendingPort || id === pendingPort) {
+    pendingPort = pendingPort ? undefined : id;
+    note(pendingPort ? 'Wähle jetzt die zweite Buchse.' : 'Buchsenauswahl aufgehoben.');
+    render();
+    return;
+  }
+  if (state.wires.some(wire => [wire.a, wire.b].includes(id) && [wire.a, wire.b].includes(pendingPort))) {
+    note('Diese beiden Buchsen sind bereits verbunden.');
+    return;
+  }
+  if (state.wires.length >= (mode === 'kiste' ? 8 : mode === 'eigene' ? customTask.maxWires : 48)) {
+    note('Alle verfügbaren Kabel sind bereits verwendet.');
+    return;
+  }
+  const wire = {a: pendingPort, b: id, color: $('wire-color').value};
+  pendingPort = undefined;
+  edit(() => state.wires.push(wire));
+  note('Kabel verbunden.');
+}
+
+function wireMarkup(wire, index, schematic, interactive) {
+  const a = endpoint(wire.a), b = endpoint(wire.b);
+  const mid = (a.x + b.x) / 2;
+  const d = schematic ? 'M'+a.x+' '+a.y+' H'+mid+' V'+b.y+' H'+b.x :
+    'M'+a.x+' '+a.y+' C'+mid+' '+(a.y+32)+' '+mid+' '+(b.y+32)+' '+b.x+' '+b.y;
+  return '<path class="wire-outline" d="'+d+'"/><path class="wire'+(selected?.wire === index ? ' selected-wire' : '')+'" stroke="'+(schematic ? '#314d58' : colors[wire.color])+'" d="'+d+'"/>'+
+    (interactive ? '<path class="wire-target" d="'+d+'" data-wire="'+index+'" role="button" tabindex="0" aria-label="Kabel '+(index+1)+' auswählen"/>' : '');
+}
+function partMarkup(part, schematic, interactive, power) {
+  const def = circuitParts[part.type];
+  const strength = Math.min(1, Math.max(0, power[part.id] ?? 0));
+  const ports = Array.from({length: def.ports}, (_, index) => {
+    const [x,y] = portPosition(part.type, index);
+    const id = part.id + ':' + index;
+    const label = def.volts ? (index ? 'Minuspol' : 'Pluspol') : 'Buchse ' + (index + 1);
+    const settings = interactive ? ' data-port="'+id+'" tabindex="0" role="button" aria-label="'+def.name+' '+part.id+' · '+label+'"' : '';
+    return '<circle class="terminal'+(id === pendingPort ? ' active-terminal' : '')+'" cx="'+x+'" cy="'+y+'" r="'+(interactive ? 11 : 4)+'"'+settings+'/>';
+  }).join('');
+  const movable = interactive ? ' data-part="'+part.id+'" tabindex="0" role="button" aria-label="'+def.name+' '+part.id+' auswählen oder mit Pfeiltasten bewegen"' : '';
+  const toggle = interactive && ['switch','changeover','button'].includes(part.type) ?
+    '<g class="part-toggle" data-toggle="'+part.id+'" tabindex="0" role="button" aria-label="'+(part.type === 'button' ? 'Taster gedrückt halten' : 'Schalter umlegen')+'"><rect x="-28" y="-62" width="56" height="22" rx="6"/><text y="-47" text-anchor="middle">'+(part.on ? 'An' : part.type === 'button' ? 'Drücken' : 'Schalten')+'</text></g>' : '';
+  const classes = ['part', schematic ? 'schematic' : 'illustrated', part.on ? 'is-on' : '', part.broken ? 'is-broken' : '',
+    strength > .035 ? 'powered' : '', selected?.part === part.id ? 'chosen' : ''].join(' ');
+  return '<g class="'+classes+'" transform="translate('+part.x+' '+part.y+')" style="--power:'+strength+'"><g transform="rotate('+part.r+')">'+
+    '<g class="part-art"'+movable+'><rect class="part-hit" x="-54" y="-37" width="108" height="74" rx="8"/>'+
+    (schematic ? circuitSymbols : illustratedParts)[part.type]+'</g>'+ports+'</g>'+toggle+
+    '<text class="part-label" text-anchor="middle" y="51">'+(part.type === 'sample' ? part.material : def.name)+(part.broken ? ' · defekt' : '')+'</text></g>';
+}
+function draw(target, schematic, interactive, power) {
+  target.innerHTML = state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
+    state.parts.map(part => partMarkup(part, schematic, interactive, power)).join('');
+}
+function render() {
+  const focus = document.activeElement;
+  const hadBoardFocus = board.contains(focus);
+  const focused = focus?.dataset;
+  const previous = ['port','part','wire','toggle'].find(key => focused?.[key] !== undefined);
+  const electrical = solveCircuit(state.parts, state.wires, {off: state.tripped});
+  if (electrical.tripped) state.tripped = true;
+  const view = $('view').value;
+  draw(board, view === 'symbols', true, electrical.power);
+  $('plan-wrap').hidden = view !== 'both';
+  if (view === 'both') draw(plan, true, false, electrical.power);
+  if (previous && hadBoardFocus) {
+    board.querySelector('[data-'+previous+'="'+focused[previous]+'"]')?.focus({preventScroll: true});
+  }
+  $('circuit-status').textContent = state.tripped ? 'Virtuelle Sicherung ausgelöst. Prüfe auf Kurzschluss oder zu hohe Belastung.' :
+    Object.values(electrical.power).some(value => value > .035) ? 'Mindestens ein Verbraucher erhält elektrische Energie.' : 'Im Moment ist kein Verbraucher aktiv.';
+  $('protection').hidden = !state.tripped;
+  $('undo').disabled = back.length === 0;
+  $('redo').disabled = forward.length === 0;
+  for (const button of $('kit').querySelectorAll('button')) {
+    button.disabled = !canAdd(button.dataset.type);
+    button.setAttribute('aria-pressed', String(button.dataset.type === pendingType));
+  }
+  $('stock').textContent = mode === 'kiste' ? 'Kabel: '+state.wires.length+' von 8. Nur Batterie, Lampen und Hebelschalter.' : '';
+  const part = state.parts.find(item => item.id === selected?.part);
+  const wire = selected?.wire;
+  $('selection').hidden = !part && wire === undefined;
+  $('selection-title').textContent = part ? circuitParts[part.type].name : 'Kabel '+(wire + 1);
+  $('rotate').hidden = $('duplicate').hidden = !part;
+  $('rotate').disabled = Boolean(part?.locked);
+  $('remove').disabled = Boolean(part?.locked);
+  $('lock-part').hidden = !part || mode === 'eigene';
+  $('lock-part').textContent = part?.locked ? 'Position freigeben' : 'Position sichern';
+  $('load').disabled = $('import').disabled = mode === 'eigene';
+  $('duplicate').disabled = !part || !canAdd(part.type);
+  $('operate').hidden = !['switch','changeover','button'].includes(part?.type);
+  $('operate').textContent = part?.type === 'button' ? 'Gedrückt halten' : 'Schalter umlegen';
+  $('break-lamp').hidden = part?.type !== 'lamp';
+  $('break-lamp').textContent = part?.broken ? 'Glühfaden reparieren' : 'Glühfaden unterbrechen';
+  $('material-label').hidden = part?.type !== 'sample';
+  if (part?.type === 'sample') $('material').value = part.material;
+}
+
+function operate(id, pressing) {
+  const part = state.parts.find(item => item.id === id);
+  if (!part) return;
+  selected = {part: id};
+  if (part.type === 'button') {
+    part.on = pressing;
+    held = pressing ? id : undefined;
+    render();
+  } else edit(() => { part.on = !part.on; });
+}
+function release() {
+  if (held !== undefined) operate(held, false);
+}
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', release);
+window.addEventListener('keyup', event => { if ([' ', 'Enter'].includes(event.key)) release(); });
+
+board.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  const toggle = event.target.closest('[data-toggle]');
+  if (toggle && state.parts.find(part => part.id === Number(toggle.dataset.toggle))?.type === 'button') {
+    event.preventDefault();
+    operate(Number(toggle.dataset.toggle), true);
+    return;
+  }
+  const target = event.target.closest('[data-part]');
+  if (!target) return;
+  const part = state.parts.find(item => item.id === Number(target.dataset.part));
+  if (part.locked) return;
+  drag = {part, start: pointAt(event), x: part.x, y: part.y, previous: copy(state), pointer: event.pointerId, moved: false};
+});
+board.addEventListener('pointermove', event => {
+  if (!drag || drag.pointer !== event.pointerId) return;
+  const cursor = pointAt(event);
+  const x = drag.x + cursor.x - drag.start.x;
+  const y = drag.y + cursor.y - drag.start.y;
+  if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 6) return;
+  if (!drag.moved) board.setPointerCapture(event.pointerId);
+  drag.moved = true;
+  selected = {part: drag.part.id};
+  Object.assign(drag.part, clampPoint({x, y}));
+  render();
+});
+board.addEventListener('pointerup', () => {
+  if (drag?.moved) record(drag.previous);
+  drag = undefined;
+  $('undo').disabled = back.length === 0;
+  $('redo').disabled = forward.length === 0;
+});
+board.addEventListener('pointercancel', () => {
+  if (drag?.moved) {
+    state = drag.previous;
+    render();
+  }
+  drag = undefined;
+});
+
+function activate(target) {
+  if (target.dataset.port) connect(target.dataset.port);
+  else if (target.dataset.toggle && state.parts.find(part => part.id === Number(target.dataset.toggle)).type !== 'button') operate(Number(target.dataset.toggle), true);
+  else if (target.dataset.part) { selected = {part: Number(target.dataset.part)}; render(); }
+  else if (target.dataset.wire !== undefined) { selected = {wire: Number(target.dataset.wire)}; render(); }
+}
+board.addEventListener('click', event => {
+  const target = event.target.closest('[data-port],[data-part],[data-wire],[data-toggle]');
+  if (target) activate(target);
+  else if (pendingType) place(pendingType, clampPoint(pointAt(event)));
+});
+board.addEventListener('keydown', event => {
+  const target = event.target;
+  const arrows = {ArrowLeft: [-12,0], ArrowRight: [12,0], ArrowUp: [0,-12], ArrowDown: [0,12]};
+  if (target.dataset.part && arrows[event.key]) {
+    const part = state.parts.find(item => item.id === Number(target.dataset.part));
+    if (part.locked) return;
+    const [dx,dy] = arrows[event.key];
+    edit(() => Object.assign(part, clampPoint({x: part.x + dx, y: part.y + dy})));
+    event.preventDefault();
+  } else if ([' ', 'Enter'].includes(event.key)) {
+    if (event.repeat) return;
+    if (target.dataset.toggle && state.parts.find(part => part.id === Number(target.dataset.toggle))?.type === 'button') operate(Number(target.dataset.toggle), true);
+    else activate(target);
+    event.preventDefault();
+  }
+});
+board.addEventListener('dragover', event => event.preventDefault());
+board.addEventListener('drop', event => {
+  event.preventDefault();
+  const type = event.dataTransfer.getData('text/plain');
+  if (Object.hasOwn(circuitParts, type)) place(type, clampPoint(pointAt(event)));
+});
+$('kit').innerHTML = Object.entries(circuitParts).map(([type, def]) => '<button type="button" data-type="'+type+'" draggable="true" aria-pressed="false"><svg viewBox="-61 -49 122 95" aria-hidden="true">'+illustratedParts[type]+'</svg><span>'+def.name+'</span></button>').join('');
+$('kit').addEventListener('dragstart', event => {
+  const button = event.target.closest('[data-type]');
+  if (button && !button.disabled) event.dataTransfer.setData('text/plain', button.dataset.type);
+});
+$('kit').addEventListener('click', event => {
+  const button = event.target.closest('[data-type]');
+  if (!button) return;
+  if (event.detail === 0) {
+    place(button.dataset.type, clampPoint({x: 105 + state.parts.length % 5 * 130, y: 100 + Math.floor(state.parts.length / 5) * 93}));
+    return;
+  }
+  pendingType = button.dataset.type;
+  pendingPort = undefined;
+  note(circuitParts[pendingType].name + ' gewählt. Tippe auf die Arbeitsfläche.');
+  render();
+});
+
+function selectedPart() { return state.parts.find(part => part.id === selected?.part); }
+$('undo').onclick = () => history(back, forward);
+$('redo').onclick = () => history(forward, back);
+$('clear').onclick = () => replace(mode === 'eigene' ? copy(baseline) : blank());
+$('reset').onclick = () => replace(copy(baseline));
+$('view').onchange = render;
+$('zoom').onchange = () => {
+  const width = Number($('zoom').value) * 100 + '%';
+  board.style.width = plan.style.width = width;
+};
+$('night').onchange = () => $('board-scroll').classList.toggle('night', $('night').checked);
+$('cancel').onclick = () => { pendingPort = pendingType = selected = undefined; note('Auswahl aufgehoben.'); render(); };
+$('rotate').onclick = () => edit(() => { const part = selectedPart(); part.r = (part.r + 90) % 360; });
+$('duplicate').onclick = () => {
+  const part = selectedPart();
+  place(part.type, clampPoint({x: part.x + 44, y: part.y + 52}));
+};
+$('break-lamp').onclick = () => edit(() => { const part = selectedPart(); part.broken = !part.broken; });
+$('lock-part').onclick = () => edit(() => { const part = selectedPart(); part.locked = !part.locked; });
+$('operate').onclick = () => { const part = selectedPart(); if (part?.type !== 'button') operate(part.id, true); };
+$('operate').onpointerdown = event => {
+  const part = selectedPart();
+  if (part?.type === 'button') { event.preventDefault(); operate(part.id, true); }
+};
+$('operate').onkeydown = event => {
+  const part = selectedPart();
+  if (part?.type === 'button' && [' ', 'Enter'].includes(event.key)) {
+    event.preventDefault();
+    if (!event.repeat) operate(part.id, true);
+  }
+};
+$('material').replaceChildren(...Object.keys(circuitMaterials).map(value => new Option(value, value)));
+$('material').onchange = () => edit(() => { selectedPart().material = $('material').value; });
+$('remove').onclick = () => edit(() => {
+  if (selected.part) {
+    state.parts = state.parts.filter(part => part.id !== selected.part);
+    state.wires = state.wires.filter(wire => ![wire.a, wire.b].some(id => id.startsWith(selected.part+':')));
+  } else state.wires.splice(selected.wire, 1);
+  selected = pendingPort = undefined;
+});
+$('protection').onclick = () => {
+  if (solveCircuit(state.parts, state.wires).tripped) note('Die Sicherung löst noch aus. Entferne zuerst die Ursache.');
+  else edit(() => {state.tripped = false; note('Die virtuelle Sicherung ist wieder eingeschaltet.');});
+};
+
+function validate(raw) {
+  if (!raw || !Array.isArray(raw.parts) || !Array.isArray(raw.wires) || raw.parts.length > 24 || raw.wires.length > 48) throw Error();
+  const ids = new Set();
+  const ports = new Set();
+  const parts = raw.parts.map(part => {
+    if (!part || !Number.isSafeInteger(part.id) || part.id < 1 || part.id > 1_000_000 || ids.has(part.id) ||
+        !Object.hasOwn(circuitParts, part.type) || !Number.isFinite(part.x) || !Number.isFinite(part.y) ||
+        ![0,90,180,270].includes(part.r)) throw Error();
+    ids.add(part.id);
+    for (let i=0; i<circuitParts[part.type].ports; i++) ports.add(part.id+':'+i);
+    return {id: part.id, type: part.type, ...clampPoint(part), r: part.r, on: part.type !== 'button' && part.on === true,
+      broken: part.broken === true, locked: part.locked === true,
+      ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {})};
+  });
+  const links = new Set();
+  const wires = raw.wires.map(wire => {
+    if (!wire || wire.a === wire.b || !ports.has(wire.a) || !ports.has(wire.b) || !Object.hasOwn(colors, wire.color)) throw Error();
+    const id = [wire.a, wire.b].sort().join('-');
+    if (links.has(id)) throw Error();
+    links.add(id);
+    return {a: wire.a,b: wire.b,color: wire.color};
+  });
+  return {parts,wires,tripped: raw.tripped === true};
+}
+const storageKey = 'pt-learning-labs:stromkreis:v1';
+$('save').onclick = () => {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); note('Schaltung in diesem Browser gespeichert.'); }
+  catch { note('Speichern ist hier nicht möglich. Verwende den JSON-Download.'); }
+};
+$('load').onclick = () => {
+  try { replace(validate(JSON.parse(localStorage.getItem(storageKey)))); note('Gespeicherte Schaltung geladen.'); }
+  catch { note('Keine gültige lokale Schaltung gefunden.'); }
+};
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('json').onclick = () => download(new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}), 'stromkreis.json');
+$('import').onchange = async event => {
+  try {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 100_000) throw Error();
+    replace(validate(JSON.parse(await file.text())));
+    note('Schaltung geladen.');
+  } catch { note('Die Datei enthält keine gültige Schaltung.'); }
+  finally { event.target.value = ''; }
+};
+$('print').onclick = () => window.print();
+$('png').onclick = async () => {
+  const current = $('view').value === 'both' ? plan : board;
+  const svg = current.cloneNode(true);
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.setAttribute('width', '760');
+  svg.setAttribute('height', '490');
+  svg.removeAttribute('style');
+  const originals = [...current.querySelectorAll('*')];
+  [...svg.querySelectorAll('*')].forEach((item, index) => {
+    const style = getComputedStyle(originals[index]);
+    for (const key of ['fill','stroke','stroke-width','opacity','font-size','font-weight','font-family','stroke-linecap']) {
+      if (!item.hasAttribute(key)) item.style.setProperty(key, style.getPropertyValue(key));
+    }
+    const transform = style.transform;
+    if (!item.hasAttribute('transform') && transform !== 'none') item.style.transform = transform;
+  });
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml'}));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 760; canvas.height = 490;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#eaf2f1';
+    context.fillRect(0,0,760,490);
+    context.drawImage(image,0,0);
+    canvas.toBlob(blob => { if (blob) download(blob, 'stromkreis.png'); });
+  } catch { note('Die Grafik konnte nicht exportiert werden.'); }
+  finally { URL.revokeObjectURL(url); }
+};
+const taskChecks = {
+  lamp: circuit => lit(circuit) ? '' : 'Mindestens eine Lampe soll leuchten.',
+  and: circuit => truthTable(circuit, (a, b) => a && b),
+  or: circuit => truthTable(circuit, (a, b) => a || b),
+};
+const stockInputs = Object.entries(circuitParts).map(([type, definition]) => {
+  const field = document.createElement('label');
+  field.textContent = definition.name + ' ';
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = 0;
+  input.max = 24;
+  input.value = 24;
+  field.append(input);
+  $('teacher-stock').append(field);
+  return [type, input];
+});
+function parseTask(raw) {
+  if (raw?.format !== 'pt-stromwerkstatt-auftrag-v1' || typeof raw.title !== 'string' ||
+      typeof raw.text !== 'string' || typeof raw.hint !== 'string' || !Object.hasOwn(taskChecks, raw.check) ||
+      !Number.isInteger(raw.maxWires) || raw.maxWires < 0 || raw.maxWires > 48 || !raw.stock) throw Error();
+  const circuit = validate(raw.circuit);
+  const stock = Object.fromEntries(stockInputs.map(([type]) => {
+    const count = raw.stock[type];
+    if (!Number.isInteger(count) || count < 0 || count > 24 ||
+        circuit.parts.filter(part => part.type === type).length > count) throw Error();
+    return [type, count];
+  }));
+  if (!raw.title.trim() || !raw.text.trim() || raw.title.length > 80 || raw.text.length > 800 || raw.hint.length > 400 ||
+      circuit.wires.length > raw.maxWires) throw Error();
+  return {format: raw.format, title: raw.title, text: raw.text, hint: raw.hint, check: raw.check, maxWires: raw.maxWires, stock, circuit};
+}
+$('task-export').onclick = () => {
+  try {
+    const circuit = copy(state);
+    if ($('teacher-lock').checked) for (const part of circuit.parts) part.locked = true;
+    const task = parseTask({format: 'pt-stromwerkstatt-auftrag-v1', title: $('teacher-title').value, text: $('teacher-task').value,
+      hint: $('teacher-hint').value, check: $('teacher-check').value, maxWires: $('teacher-wires').valueAsNumber,
+      stock: Object.fromEntries(stockInputs.map(([type,input]) => [type, input.valueAsNumber])), circuit});
+    download(new Blob([JSON.stringify(task, null, 2)], {type:'application/json'}), 'stromwerkstatt-auftrag.json');
+    $('teacher-result').textContent = 'Der Forscherauftrag ist zum Weitergeben bereit.';
+  } catch { $('teacher-result').textContent = 'Trage Titel und Arbeitsauftrag ein und prüfe die Grenzen für Kabel und Bauteile.'; }
+};
+$('task-import').onchange = async event => {
+  try {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 100_000) throw Error();
+    const incoming = parseTask(JSON.parse(await file.text()));
+    customTask = incoming;
+    tasksByMode.eigene = [[incoming.title, incoming.text, incoming.hint || 'Prüfe die Wege zwischen den Polen.', null, taskChecks[incoming.check]]];
+    $('modes').querySelector('[data-mode="eigene"]').hidden = false;
+    mode = 'frei';
+    updateMode('eigene');
+    $('teacher-result').textContent = 'Der Forscherauftrag ist geladen.';
+  } catch { $('teacher-result').textContent = 'Die Datei enthält keinen gültigen Forscherauftrag.'; }
+  finally { event.target.value = ''; }
+};
+updateMode('frei');

@@ -1,0 +1,94 @@
+.circuit-lab { max-width: 90rem; }
+.circuit-heading { padding-block: 1.15rem .35rem; }
+.circuit-heading h1 { font-weight: 750; }
+.circuit-heading > p:last-child { color: var(--muted); margin-top: .5rem; }
+.lab-grade { color: #a4d8d2; font-weight: 700; margin-bottom: .35rem; }
+.mode-buttons, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; }
+.mode-buttons button, .tools button, .tools select, .protocol button, #tasks { border-color: #70828b; }
+.mode-buttons button[aria-pressed=true], #kit button[aria-pressed=true] { border-color: #b4e5da; box-shadow: inset 0 0 0 1px #b4e5da; }
+.circuit-lab button { cursor: pointer; }
+.circuit-lab button:disabled { opacity: .48; cursor: default; }
+#task-panel { margin-top: .8rem; }
+#task-panel label { margin-right: .4rem; }
+#task-panel h2 { margin: .55rem 0 .25rem; }
+#task-result:not(:empty) { margin-top: .55rem; color: #b4e5da; }
+.circuit-desk { display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.kit p { color: var(--muted); }
+.kit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin-block: .6rem; }
+#kit button { display: grid; gap: .2rem; justify-items: center; align-content: center; min-width: 0; padding: .3rem; font-size: .86rem; overflow-wrap: anywhere; }
+#kit svg { width: 100%; max-width: 4.5rem; height: 3.5rem; stroke: #334e5b; }
+.bench-panel { min-width: 0; }
+.bench-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.tools { margin-block: .45rem; }
+.tools input[type=file] { display: block; max-width: 100%; }
+.board-scroll { width: 100%; overflow: auto; border: 1px solid #839b9e; border-radius: .6rem; background: #eaf2f1; }
+.board-scroll h3 { padding: .4rem .7rem; color: #183137; }
+.board-scroll + .board-scroll { margin-top: .55rem; }
+#board, #plan { width: 100%; min-width: 39rem; height: auto; display: block; background: radial-gradient(circle,#9eb7bc 1px,transparent 1.3px) 0 0 / 19px 19px; touch-action: pan-x pan-y; }
+#plan { background: #f1f7f6; }
+#board [data-part], #board [data-toggle], #board [data-port] { touch-action: none; }
+#board [data-part] { cursor: grab; }
+#board [data-toggle], #board [data-wire], #board [data-port] { cursor: pointer; }
+.wire-outline { fill: none; stroke: #f7fbfa; stroke-width: 9px; }
+.wire { fill: none; stroke-width: 5px; }
+.wire.selected-wire { stroke-width: 9px; }
+.wire-target { fill: none; stroke: transparent; stroke-width: 18px; }
+#board .part, #plan .part { color: #243f4b; stroke: #334e5b; stroke-width: 2; }
+#board text, #plan text { stroke: none; font-family: system-ui, sans-serif; font-size: 15px; }
+#board text:not([fill]), #plan text:not([fill]) { fill: #17343c; }
+.part-hit { fill: transparent; stroke: transparent; }
+.part.chosen .part-hit, .part-art:focus-visible .part-hit { stroke: #247e7b; stroke-dasharray: 4 3; }
+.part-label { font-weight: 650; paint-order: stroke; }
+#board .part-label, #plan .part-label { stroke: #edf5f4; stroke-width: 4px; }
+.terminal { fill: #f5faf9; stroke: #245861; stroke-width: 3px; }
+.terminal:is(:focus-visible,.active-terminal) { fill: #ffd785; stroke: #864821; }
+.part-toggle rect { fill: #d3ece5; }
+#board .part-toggle text { font-size: 12px; font-weight: 700; }
+.part-toggle:focus-visible rect { stroke: #a66222; stroke-width: 3px; }
+.part.schematic .part-art { fill: none; }
+.part.schematic .part-art text { fill: #17343c; }
+.lamp-glass { fill: #bdcdd0; }
+.lamp-halo { fill: #ffce63; stroke: none; opacity: 0; }
+.powered .lamp-halo { opacity: calc(var(--power) * .66); }
+.powered .lamp-glass { fill: #ffe192; }
+.is-broken .lamp-glass { fill: #9e9c9b; }
+.is-broken .lamp-glass + path { stroke-dasharray: 7 3; }
+.lever { transform-origin: -29px 4px; transform: rotate(-23deg); }
+.is-on .lever { transform: none; }
+.change-lever { transform-origin: -28px 0; }
+.is-on .change-lever { transform: rotate(30deg); }
+.part.is-on .plunger { transform: translateY(9px); }
+.effect { opacity: 0; }
+.powered .effect { opacity: 1; }
+.rotor { transform-origin: 23px 0; }
+.powered .rotor { animation: rotor .32s linear infinite; }
+@keyframes rotor { to { transform: rotate(360deg); } }
+.board-scroll.night, .board-scroll.night #board { background-color: #243943; }
+.board-scroll.night .lamp-halo { opacity: var(--power); }
+.action-note { color: var(--muted); margin-top: .45rem; }
+#circuit-status { color: #c1e4dc; }
+.selection { margin: .55rem 0; border: 1px solid var(--border); border-radius: .55rem; }
+.protocol-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin-block: .6rem; }
+.protocol-grid label { display: grid; gap: .25rem; }
+.protocol-grid textarea { width: 100%; font: inherit; padding: .3rem; }
+@media (max-width: 52rem) {
+  .circuit-desk { grid-template-columns: minmax(0, 1fr); }
+  .kit-grid { grid-template-columns: repeat(auto-fit, minmax(5.3rem, 1fr)); }
+}
+@media (max-width: 32rem) { .protocol-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .powered .rotor { animation: none; } }
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: black; }
+  .site-header, footer, .circuit-heading, .mode-panel, .kit, .bench-title, .tools, .selection, .action-note, #circuit-status, #wissen, .bench-panel details, .protocol button { display: none !important; }
+  .circuit-lab, .circuit-desk { display: block; width: auto; }
+  .circuit-lab .panel { background: white; color: black; border: 0; padding: 0; }
+  #board, #plan { width: 100% !important; min-width: 0; max-height: 105mm; }
+  .protocol { margin-top: 5mm; }
+  .protocol textarea { color: black; background: white; }
+}
+.teacher-builder > summary { font-size: 1.15rem; }
+.teacher-stock { display: flex; flex-wrap: wrap; gap: .4rem .8rem; }
+.teacher-stock input { width: 3.8rem; }
+.teacher-builder input:not([type=checkbox]) { font: inherit; max-width: 100%; }
+@media print { .teacher-builder { display: none; } }
