@@ -19,7 +19,7 @@ const illustratedParts = {
 };
 const circuitSymbols = {
   resistor: '<path d="M-48 0h24m48 0h24"/><rect x="-24" y="-10" width="48" height="20"/>',
-  battery: '<path d="M-47 0h34m26 0h34m-60-20v40m26-11v18"/><text x="-25" y="-14">+</text>',
+  battery: '<path d="M-48 0H-13 M13 0H48 M-13 -20V20 M13 -11V11"/><text x="-25" y="-14">+</text>',
   supply: '<path d="M-48 0h28m40 0h28m-28 0a20 20 0 1 1-40 0 20 20 0 1 1 40 0"/><text x="0" y="5" text-anchor="middle">=</text>',
   voltmeter: '<path d="M-48 0h28m40 0h28"/><circle r="20"/><text x="0" y="5" text-anchor="middle">V</text>',
   ammeter: '<path d="M-48 0h28m40 0h28"/><circle r="20"/><text x="0" y="5" text-anchor="middle">A</text>',
