@@ -1,6 +1,7 @@
 'use strict';
 
 const illustratedParts = {
+  resistor: '<path d="M-48 0h96" stroke="#718792" stroke-width="5"/><rect x="-32" y="-13" width="64" height="26" rx="8" fill="#e1cb9f"/><path d="M-19-12v24m10-24v24m13-24v24m15-24v24" stroke="#874632" stroke-width="4"/>',
   battery: '<path fill="#8e613b" d="M-39-29h67l13 12v44l-13 9h-67z"/><rect x="-40" y="-30" width="71" height="59" rx="8" fill="#d7a747"/><path d="M-34-21h56v17h-56z" fill="#245361"/><text x="-6" y="13" text-anchor="middle" fill="#342a20" stroke="none">4,5 V</text><path d="M-40 0h-19m90 0h28" stroke="#ad8b59" stroke-width="8"/>',
   supply: '<path fill="#45697b" d="M-43-32h77l12 12v48H-43z"/><rect x="-34" y="-24" width="49" height="22" rx="4" fill="#173541"/><circle cx="28" cy="-11" r="8" fill="#b3c9cc"/><path d="M-18 17h36" stroke="#b3c9cc" stroke-width="5"/>',
   voltmeter: '<rect x="-38" y="-30" width="76" height="60" rx="10" fill="#d2a951"/><rect x="-30" y="-19" width="60" height="22" rx="4" fill="#1e3c3b"/><text x="0" y="22" text-anchor="middle" fill="#242b2a" stroke="none">V</text>',
@@ -17,6 +18,7 @@ const illustratedParts = {
   sample: '<rect x="-41" y="-17" width="82" height="34" rx="8" fill="#d2bd92"/><path d="M-26 8l16-16m1 16L7-8m1 16L24-8" stroke="#946f50" stroke-width="3"/>',
 };
 const circuitSymbols = {
+  resistor: '<path d="M-48 0h24m48 0h24"/><rect x="-24" y="-10" width="48" height="20"/>',
   battery: '<path d="M-47 0h34m26 0h34m-60-20v40m26-11v18"/><text x="-25" y="-14">+</text>',
   supply: '<path d="M-48 0h28m40 0h28m-28 0a20 20 0 1 1-40 0 20 20 0 1 1 40 0"/><text x="0" y="5" text-anchor="middle">=</text>',
   voltmeter: '<path d="M-48 0h28m40 0h28"/><circle r="20"/><text x="0" y="5" text-anchor="middle">V</text>',

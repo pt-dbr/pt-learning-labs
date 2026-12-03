@@ -6,6 +6,7 @@ const circuitParts = {
   voltmeter: {name: 'Voltmeter', ports: 2, ohms: 1_000_000},
   ammeter: {name: 'Amperemeter', ports: 2, ohms: .05},
   coil: {name: 'Spule', ports: 2, turns: 200},
+  resistor: {name: 'Widerstand', ports: 2, ohms: 100},
   lamp: {name: 'Glühlampe', ports: 2, ohms: 18},
   switch: {name: 'Hebelschalter', ports: 2},
   button: {name: 'Taster', ports: 2},
@@ -19,6 +20,8 @@ const circuitParts = {
 const circuitMaterials = {'Kupfer': 0.02, 'Eisen': 0.1, 'Aluminium': 0.04, 'Graphit': 30, 'Glas': Infinity, 'Kunststoff': Infinity, 'Trockenes Holz': Infinity, 'Papier (trocken)': Infinity, 'Gummi': Infinity};
 const supplyVoltages = [0, 1.5, 3, 4.5, 6, 9, 12];
 const coilTurns = [50, 100, 150, 200, 300, 400, 600];
+const resistorValues = [47, 100, 150, 200, 220, 330, 470, 1000];
+const resistance = part => resistorValues.includes(part.ohms) ? part.ohms : circuitParts.resistor.ohms;
 const sourceVoltage = part => part.type === 'supply' && supplyVoltages.includes(part.volts)
   ? part.volts : circuitParts[part.type].volts;
 const windingCount = part => coilTurns.includes(part.turns) ? part.turns : circuitParts.coil.turns;
@@ -80,7 +83,7 @@ function solveCircuit(parts, wires, {off = false, switches = {}} = {}) {
       }
     } else {
       const ohms = part.type === 'sample' ? circuitMaterials[part.material] :
-        part.type === 'coil' ? windingCount(part) * .06 : def.ohms;
+        part.type === 'coil' ? windingCount(part) * .06 : part.type === 'resistor' ? resistance(part) : def.ohms;
       if (Number.isFinite(ohms) && !(part.type === 'lamp' && part.broken)) loads.push(branch(part, ohms));
     }
   }

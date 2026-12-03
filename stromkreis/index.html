@@ -7,10 +7,10 @@
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
-  <link rel="stylesheet" href="stromkreis.css?v=5">
-  <script defer src="simulation.js?v=2"></script>
-  <script defer src="bauteile.js?v=2"></script>
-  <script defer src="stromkreis.js?v=5"></script>
+  <link rel="stylesheet" href="stromkreis.css?v=6">
+  <script defer src="simulation.js?v=3"></script>
+  <script defer src="bauteile.js?v=3"></script>
+  <script defer src="stromkreis.js?v=6"></script>
   <link rel="stylesheet" href="../lab-qr.css">
   <script defer src="../lab-qr.js"></script>
 </head>
@@ -34,17 +34,23 @@
   </dialog>
   <main class="layout circuit-lab" id="inhalt" tabindex="-1">
     <section class="circuit-heading">
-      <p class="lab-grade">Physik · Klasse 5–6</p>
+      <p class="lab-grade" id="lab-grade">Physik · Klasse 5–6</p>
       <h1>Die Stromwerkstatt</h1>
-      <p>Bauen · Verbinden · Schalten · Entdecken</p>
+      <p id="lab-intro">Bauen · Verbinden · Schalten · Entdecken</p>
+      <div class="tools" aria-label="Klassenstufe">
+        <a class="button" id="basic-link" href="index.html" aria-current="page">Klasse 5–6</a>
+        <a class="button" id="advanced-link" href="index.html?stufe=7-10">Klasse 7–10</a>
+      </div>
     </section>
     <section class="panel mode-panel" aria-label="Labormodus">
       <div id="modes" class="mode-buttons">
         <button type="button" data-mode="frei" aria-pressed="true">Frei experimentieren</button>
-        <button type="button" data-mode="forschen" aria-pressed="false">Forscheraufträge</button>
-        <button type="button" data-mode="detektiv" aria-pressed="false">Stromkreisdetektiv</button>
-        <button type="button" data-mode="challenge" aria-pressed="false">Challenge</button>
-        <button type="button" data-mode="kiste" aria-pressed="false">Experimentierkiste</button>
+        <button type="button" data-mode="forschen" data-level="basic" aria-pressed="false">Forscheraufträge</button>
+        <button type="button" data-mode="detektiv" data-level="basic" aria-pressed="false">Stromkreisdetektiv</button>
+        <button type="button" data-mode="challenge" data-level="basic" aria-pressed="false">Challenge</button>
+        <button type="button" data-mode="kiste" data-level="basic" aria-pressed="false">Experimentierkiste</button>
+        <button type="button" data-mode="messen" data-level="advanced" aria-pressed="false" hidden>Messen und rechnen · Klasse 7–8</button>
+        <button type="button" data-mode="vertiefen" data-level="advanced" aria-pressed="false" hidden>Vertiefen · Klasse 9–10</button>
         <button type="button" data-mode="eigene" aria-pressed="false" hidden>Eigener Auftrag</button>
         <a class="button" href="#wissen">Physikwissen</a>
       </div>
@@ -68,7 +74,7 @@
         <p id="stock" aria-live="polite"></p>
       </aside>
       <div class="panel bench-panel">
-        <div class="bench-title"><h2>Arbeitsfläche</h2><label>Ansicht <select id="view"><option value="objects">Experiment</option><option value="symbols">Schaltplan</option><option value="both">Beide Ansichten</option></select></label></div>
+        <div class="bench-title"><h2 id="board-title">Arbeitsfläche</h2><label id="view-label">Ansicht <select id="view"><option value="objects">Experiment</option><option value="symbols">Schaltplan</option><option value="both">Beide Ansichten</option></select></label></div>
         <div class="tools">
           <button type="button" id="undo">Rückgängig</button><button type="button" id="redo">Wiederholen</button>
           <button type="button" id="clear">Leeren</button><button type="button" id="reset">Zurücksetzen</button>
@@ -91,6 +97,7 @@
           <button type="button" id="cancel">Auswahl aufheben</button><button type="button" id="protection" hidden>Virtuelle Sicherung zurücksetzen</button>
         </div>
         <p id="circuit-status" role="status"></p>
+        <div id="live-measurements" hidden><h3>Messwerte und Einstellungen</h3><ul id="live-values"></ul></div>
         <fieldset class="selection" id="selection" hidden>
           <legend id="selection-title">Auswahl</legend>
           <div class="tools">
@@ -100,6 +107,7 @@
             <label id="material-label">Material <select id="material"></select></label>
             <label id="voltage-label">Spannung <select id="voltage"></select></label>
             <label id="windings-label">Windungen <select id="windings"></select></label>
+            <label id="resistance-label">Widerstand <select id="resistance"></select></label>
           </div>
           <p id="measurement" aria-live="polite"></p>
         </fieldset>
@@ -111,6 +119,12 @@
     </section>
     <section class="panel" id="wissen">
       <h2>Physikwissen</h2>
+      <details id="ohm-knowledge" hidden><summary>Ohmsches Gesetz und Widerstände</summary>
+        <p>Für einen ohmschen Widerstand gilt <strong>U = R · I</strong>. Setze die Spannung in Volt, den Widerstand in Ohm und die Stromstärke in Ampere ein.</p>
+        <p>Beispiel: Bei 6 V an 100 Ω fließen 0,06 A. Das sind 60 mA.</p>
+        <p>In Reihe addieren sich die Widerstände. Parallel liegt an jedem Zweig dieselbe Spannung und die Teilströme addieren sich.</p>
+        <p>In der Simulation hat die Quelle einen kleinen Innenwiderstand. Nutze für deine Rechnung die gemessene Spannung am Widerstand.</p>
+      </details>
       <details open><summary>Was braucht die Lampe zum Leuchten?</summary><p>Eine Spannungsquelle treibt den Strom an. Damit Strom durch die Lampe fließt, braucht es einen geschlossenen Weg von einem Pol über die Lampe zum anderen Pol.</p><p>Verbinde die beiden Pole in einem echten Versuch nie direkt. In der Simulation schaltet dann eine virtuelle Schutzfunktion die Quellen aus. Verwende bei Schulversuchen nur dafür vorgesehene Geräte unter Aufsicht.</p></details>
       <details><summary>Reihe oder parallel?</summary><p>In Reihe liegen die Lampen hintereinander im selben Stromweg. Wird dieser Weg unterbrochen, gehen beide Lampen aus.</p><p>Parallel liegen die Lampen in getrennten Zweigen zwischen denselben zwei Knoten. Wird ein Zweig unterbrochen, kann der andere weiterleuchten.</p></details>
       <details><summary>Spannung und Stromstärke messen</summary><p>Schließe das <strong>Voltmeter</strong> mit je einer Leitung an die beiden Seiten eines Bauteils an. Das ist eine Parallelschaltung. Das Gerät zeigt die Spannung in Volt (V).</p><p>Öffne für das <strong>Amperemeter</strong> eine Leitung und setze das Gerät in die Lücke. Das ist eine Reihenschaltung. Das Gerät zeigt die Stromstärke in Milliampere (mA).</p><p>Ein Minuszeichen bedeutet, dass die Buchsen für diese Messrichtung vertauscht sind. Wenn du das Amperemeter direkt mit den beiden Polen der Quelle verbindest, löst die virtuelle Sicherung aus.</p></details>

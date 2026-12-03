@@ -1,6 +1,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+const advanced = new URLSearchParams(location.search).get('stufe') === '7-10';
 const board = $('board');
 const plan = $('plan');
 const defaultSize = {width: 760, height: 490};
@@ -10,7 +11,7 @@ const colors = {red: '#a43936', blue: '#225aaf', black: '#223341', green: '#2278
 const partPrefixes = {
   battery: 'B', supply: 'NG', lamp: 'L', switch: 'S', changeover: 'W', button: 'T',
   voltmeter: 'V', ammeter: 'A', coil: 'SP', junction: 'K', buzzer: 'SU', motor: 'M',
-  fuse: 'F', sample: 'P',
+  fuse: 'F', sample: 'P', resistor: 'R',
 };
 const blank = () => ({parts: [], wires: [], tripped: false});
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -115,6 +116,58 @@ function limitedCheck(circuit) {
     [group['10'].length, group['01'].length].sort().join() === '1,2' ? '' : 'Prüfe beide Schalter einzeln. Eine Lampe soll nur zum einen Schalter gehören, die beiden anderen nur zum anderen.';
 }
 
+function measurementSetup(types, pairs) {
+  const positions = [[380, 100, 180], [560, 240, 90], [380, 380, 180], [200, 245, 90]];
+  const parts = types.map((type, index) => ({
+    id: index + 1, type, x: positions[index][0], y: positions[index][1],
+    r: positions[index][2],
+    ...(type === 'supply' ? {volts: 6} : {}),
+    ...(type === 'coil' ? {turns: 100} : {}),
+    ...(type === 'voltmeter' ? {x: 680, y: 240, r: 90} : {}),
+  }));
+  const corners = {
+    '1:0/2:0': [{x: 560, y: 100}],
+    '1:1/2:1': [{x: 200, y: 100}, {x: 200, y: 380}, {x: 560, y: 380}],
+    '2:1/3:0': [{x: 560, y: 380}],
+    '3:1/1:1': [{x: 200, y: 380}, {x: 200, y: 100}],
+  };
+  if (types[3] === 'ammeter') {
+    parts[3].r = 270;
+    corners['3:1/4:0'] = [{x: 200, y: 380}];
+    corners['4:1/1:1'] = [{x: 200, y: 100}];
+  }
+  const wires = pairs.map(([a, b]) => ({a, b, color: 'black', points: corners[a+'/'+b] ?? []}));
+  return {parts, wires, tripped: false};
+}
+
+function measured(circuit, type, quantity) {
+  const meter = circuit.parts.find(part => part.type === type);
+  return Math.abs(solveCircuit(circuit.parts, circuit.wires).readings[meter?.id]?.[quantity] ?? 0);
+}
+
+const measurementTasks = [
+  ['Spannung messen', 'Verbinde das Voltmeter parallel mit R1. Miss die Spannung bei 6 V am Netzgerät. Stelle danach 9 V ein und vergleiche.', 'Verbinde jede Buchse des Voltmeters mit einer anderen Seite von R1. Bei 9 V sollte die gemessene Spannung knapp unter 9 V liegen.',
+    () => measurementSetup(['supply', 'resistor', 'voltmeter'], [['1:0','2:0'], ['1:1','2:1']]),
+    circuit => measured(circuit, 'voltmeter', 'volts') > 8.8 && measured(circuit, 'voltmeter', 'volts') < 9
+      ? '' : 'Prüfe die Anschlüsse und stelle das Netzgerät auf 9 V.'],
+  ['Stromstärke messen', 'Schließe den Stromkreis, indem du A1 in die Lücke einbaust. Miss die Stromstärke durch R1 bei 6 V und 100 Ω. Gib sie auch in Ampere an.', 'Das Amperemeter muss in Reihe liegen. Der Messwert sollte ungefähr 60 mA betragen.',
+    () => measurementSetup(['supply', 'resistor', 'ammeter'], [['1:0','2:0']]),
+    circuit => Math.abs(measured(circuit, 'ammeter', 'amps') - .06) < .001 ? '' : 'Führe den Strom durch R1 und A1 und prüfe den Messwert.'],
+  ['Widerstand verdoppeln', 'Miss die Stromstärke bei 100 Ω. Berechne, wie groß sie bei 200 Ω sein sollte. Stelle R1 auf 200 Ω und vergleiche mit der Messung.', 'Bei gleicher Spannung und doppeltem Widerstand erwartest du ungefähr die halbe Stromstärke.',
+    () => measurementSetup(['supply', 'resistor', 'ammeter'], [['1:0','2:0'], ['2:1','3:0'], ['3:1','1:1']]),
+    circuit => circuit.parts.some(part => part.type === 'resistor' && resistance(part) === 200) &&
+      Math.abs(measured(circuit, 'ammeter', 'amps') - .03) < .001 ? '' : 'Stelle R1 auf 200 Ω und kontrolliere A1.'],
+];
+const coilTasks = [
+  ['Spule im Gleichstromkreis', 'Miss den Strom bei 100 Windungen. Stelle danach 300 Windungen ein. Berechne mit R = U ÷ I den Widerstand der Spule für beide Einstellungen.', 'Wähle die Spule aus, um die Windungen zu ändern. Verwende ihre gemessene Spannung und rechne mA vor dem Teilen in A um.',
+    () => measurementSetup(['supply', 'coil', 'ammeter', 'voltmeter'], [['1:0','2:0'], ['2:1','3:0'], ['3:1','1:1'], ['4:0','2:0'], ['4:1','2:1']]),
+    circuit => circuit.parts.some(part => part.type === 'coil' && windingCount(part) === 300) &&
+      Math.abs(measured(circuit, 'ammeter', 'amps') - .326) < .005 ? '' : 'Prüfe 300 Windungen und die Strommessung in Reihe.'],
+  ['Zwei Widerstände vergleichen', 'Miss bei 6 V den Gesamtstrom mit zwei Widerständen zu je 100 Ω in Reihe. Baue sie anschließend parallel und miss erneut. Erkläre den Unterschied mit dem Gesamtwiderstand.', 'In Reihe ergeben die beiden Widerstände 200 Ω. Parallel sind es 50 Ω. A1 gehört in die gemeinsame Zuleitung.',
+    () => measurementSetup(['supply', 'resistor', 'resistor', 'ammeter'], [['1:0','2:0'], ['2:1','3:0'], ['3:1','4:0'], ['4:1','1:1']]),
+    circuit => Math.abs(measured(circuit, 'ammeter', 'amps') - .119) < .003 ? '' : 'Prüfe, ob beide Widerstände eigene Zweige haben und A1 den Gesamtstrom misst.'],
+];
+
 const tasksByMode = {
   forschen: [
     ['Es werde Licht!', 'Vermute, welche Verbindungen fehlen. Baue einen geschlossenen Stromkreis und halte fest, wann die Lampe leuchtet.', 'Verbinde jeden Pol der Batterie mit einer anderen Buchse der Lampe.', null, circuit => lit(circuit) ? '' : 'Die Lampe leuchtet noch nicht. Verfolge beide Leitungen.'],
@@ -144,6 +197,8 @@ const tasksByMode = {
   kiste: [
     ['Zimmerbeleuchtung', 'Baue mit 1 Batterie, 3 Lampen, 2 Hebelschaltern und höchstens 8 Kabeln eine Beleuchtung. Ein Schalter steuert zwei Lampen zusammen, der andere die dritte unabhängig.', 'Plane zwei getrennte Wege und teste erst einen davon.', null, limitedCheck],
   ],
+  messen: measurementTasks,
+  vertiefen: coilTasks,
 };
 
 function updateTask() {
@@ -178,7 +233,8 @@ $('modes').addEventListener('click', event => {
 $('tasks').addEventListener('change', updateTask);
 $('start-task').addEventListener('click', () => {
   const task = tasksByMode[mode][Number($('tasks').value)];
-  baseline = mode === 'eigene' ? copy(customTask.circuit) : task[3] ? preset(task[3]) : blank();
+  const setup = task[3];
+  baseline = mode === 'eigene' ? copy(customTask.circuit) : typeof setup === 'function' ? setup() : setup ? preset(setup) : blank();
   replace(copy(baseline));
   $('task-result').textContent = 'Der Versuchsaufbau ist geladen.';
 });
@@ -243,6 +299,7 @@ function place(type, point, original = {}) {
   edit(() => state.parts.push({id, type, ...point, r: 0, on: false,
     ...(type === 'sample' ? {material: original.material ?? 'Kupfer'} : {}),
     ...(type === 'supply' ? {volts: sourceVoltage(original.type ? original : {type})} : {}),
+    ...(type === 'resistor' ? {ohms: resistance(original)} : {}),
     ...(type === 'coil' ? {turns: windingCount(original)} : {})}));
   note(circuitParts[type].name + ' eingesetzt.');
 }
@@ -364,6 +421,7 @@ function partReading(part, readings) {
   if (part.type === 'voltmeter') return displayNumber(reading?.volts ?? 0, 2) + ' V';
   if (part.type === 'ammeter') return displayNumber((reading?.amps ?? 0) * 1000, 1) + ' mA';
   if (part.type === 'coil') return windingCount(part) + ' Windungen';
+  if (part.type === 'resistor') return resistance(part) + ' Ω';
   return '';
 }
 
@@ -425,7 +483,7 @@ function render() {
   const previous = ['port','part','wire','toggle'].find(key => focused?.[key] !== undefined);
   const electrical = solveCircuit(state.parts, state.wires, {off: state.tripped});
   if (electrical.tripped) state.tripped = true;
-  const view = $('view').value;
+  const view = advanced ? 'symbols' : $('view').value;
   const codes = partCodes();
   draw(board, view === 'symbols', true, electrical, codes);
   $('plan-wrap').hidden = view !== 'both';
@@ -465,6 +523,20 @@ function render() {
   if (part?.type === 'supply') $('voltage').value = sourceVoltage(part);
   $('windings-label').hidden = part?.type !== 'coil';
   if (part?.type === 'coil') $('windings').value = windingCount(part);
+  $('resistance-label').hidden = part?.type !== 'resistor';
+  if (part?.type === 'resistor') $('resistance').value = resistance(part);
+  if (advanced) {
+    const values = state.parts.filter(item => ['supply','resistor','voltmeter','ammeter','coil'].includes(item.type));
+    $('live-measurements').hidden = !values.length;
+    $('live-values').replaceChildren(...values.map(item => {
+      const row = document.createElement('li');
+      const reading = electrical.readings[item.id];
+      row.textContent = codes.get(item.id) + ' · ' + partReading(item, electrical.readings) +
+        (item.type === 'coil' && reading ? ' · ' + displayNumber(Math.abs(reading.volts), 2) + ' V · ' +
+          displayNumber(Math.abs(reading.amps) * 1000, 1) + ' mA' : '');
+      return row;
+    }));
+  }
   const measured = part && electrical.readings[part.id];
   $('measurement').textContent = part?.type === 'coil' && measured
     ? 'Spulenstrom: ' + displayNumber(Math.abs(measured.amps) * 1000, 1) + ' mA'
@@ -595,7 +667,7 @@ board.addEventListener('drop', event => {
   const type = event.dataTransfer.getData('text/plain');
   if (Object.hasOwn(circuitParts, type)) place(type, clampPoint(pointAt(event)));
 });
-$('kit').innerHTML = Object.entries(circuitParts).map(([type, def]) => '<button type="button" data-type="'+type+'" draggable="true" aria-pressed="false"><svg viewBox="-61 -49 122 95" aria-hidden="true">'+illustratedParts[type]+'</svg><span>'+def.name+'</span></button>').join('');
+$('kit').innerHTML = Object.entries(circuitParts).filter(([type]) => advanced || type !== 'resistor').map(([type, def]) => '<button type="button" data-type="'+type+'" draggable="true" aria-pressed="false"><svg viewBox="-61 -49 122 95" aria-hidden="true">'+illustratedParts[type]+'</svg><span>'+def.name+'</span></button>').join('');
 $('kit').addEventListener('dragstart', event => {
   const button = event.target.closest('[data-type]');
   if (button && !button.disabled) event.dataTransfer.setData('text/plain', button.dataset.type);
@@ -715,8 +787,10 @@ $('material').replaceChildren(...Object.keys(circuitMaterials).map(value => new 
 $('material').onchange = () => edit(() => { selectedPart().material = $('material').value; });
 $('voltage').replaceChildren(...supplyVoltages.map(value => new Option(displayNumber(value, 1) + ' V', value)));
 $('windings').replaceChildren(...coilTurns.map(value => new Option(value + ' Windungen', value)));
+$('resistance').replaceChildren(...resistorValues.map(value => new Option(value + ' Ω', value)));
 $('voltage').onchange = () => edit(() => { selectedPart().volts = Number($('voltage').value); });
 $('windings').onchange = () => edit(() => { selectedPart().turns = Number($('windings').value); });
+$('resistance').onchange = () => edit(() => { selectedPart().ohms = Number($('resistance').value); });
 function removeSelection() {
   if ($('remove').disabled) return;
   const description = $('selection-title').textContent;
@@ -761,6 +835,7 @@ function validate(raw) {
       broken: part.broken === true, locked: part.locked === true,
       ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {}),
       ...(part.type === 'supply' ? {volts: sourceVoltage(part)} : {}),
+      ...(part.type === 'resistor' ? {ohms: resistance(part)} : {}),
       ...(part.type === 'coil' ? {turns: windingCount(part)} : {})};
   });
   const links = new Set();
@@ -776,7 +851,7 @@ function validate(raw) {
   });
   return {parts,wires,tripped: raw.tripped === true, size: {width, height}};
 }
-const storageKey = 'pt-learning-labs:stromkreis:v1';
+const storageKey = advanced ? 'pt-learning-labs:stromkreis:7-10:v1' : 'pt-learning-labs:stromkreis:v1';
 $('save').onclick = () => {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); note('Schaltung in diesem Browser gespeichert.'); }
   catch { note('Speichern ist hier nicht möglich. Verwende den JSON-Download.'); }
@@ -807,7 +882,7 @@ $('import').onchange = async event => {
 $('print').onclick = () => window.print();
 $('png').onclick = async () => {
   const {width, height} = boardSize();
-  const current = $('view').value === 'both' ? plan : board;
+  const current = !advanced && $('view').value === 'both' ? plan : board;
   const svg = current.cloneNode(true);
   svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   svg.setAttribute('width', width);
@@ -895,4 +970,24 @@ $('task-import').onchange = async event => {
   } catch { $('teacher-result').textContent = 'Die Datei enthält keinen gültigen Forscherauftrag.'; }
   finally { event.target.value = ''; }
 };
+if (advanced) {
+  document.title = 'Stromwerkstatt Klasse 7–10 · PT-Learning-Labs';
+  $('lab-grade').textContent = 'Physik · Klasse 7–10';
+  $('lab-intro').textContent = 'Schaltpläne bauen, Stromstärke und Spannung messen, Widerstände untersuchen.';
+  $('board-title').textContent = 'Interaktiver Schaltplan';
+  $('view-label').hidden = true;
+  $('ohm-knowledge').hidden = false;
+  $('basic-link').removeAttribute('aria-current');
+  $('advanced-link').setAttribute('aria-current', 'page');
+  $('lab-qr-title').textContent = 'Stromwerkstatt · Klasse 7–10';
+  const qrImage = $('lab-qr').querySelector('img');
+  qrImage.src = '../assets/qr-stromkreis-7-10.svg';
+  qrImage.alt = 'QR-Code zur Stromwerkstatt für Klasse 7–10';
+  const qrLink = $('lab-qr').querySelector('a');
+  qrLink.href = 'https://pt-dbr.github.io/pt-learning-labs/stromkreis/?stufe=7-10';
+  qrLink.textContent = qrLink.href;
+}
+for (const button of $('modes').querySelectorAll('[data-level]')) {
+  button.hidden = button.dataset.level !== (advanced ? 'advanced' : 'basic');
+}
 updateMode('frei');
