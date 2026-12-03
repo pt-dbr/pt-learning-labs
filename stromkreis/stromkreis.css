@@ -24,13 +24,14 @@
 .board-scroll { width: 100%; overflow: auto; border: 1px solid #839b9e; border-radius: .6rem; background: #eaf2f1; }
 .board-scroll h3 { padding: .4rem .7rem; color: #183137; }
 .board-scroll + .board-scroll { margin-top: .55rem; }
-#board, #plan { width: 100%; min-width: 39rem; height: auto; display: block; background: radial-gradient(circle,#9eb7bc 1px,transparent 1.3px) 0 0 / 19px 19px; touch-action: pan-x pan-y; }
+#board, #plan { width: calc(100% * var(--zoom, 1)); min-width: calc(39rem * var(--zoom, 1)); height: auto; display: block; background: radial-gradient(circle,#9eb7bc 1px,transparent 1.3px) 0 0 / 19px 19px; touch-action: pan-x pan-y; }
 #plan { background: #f1f7f6; }
 #board [data-part], #board [data-toggle], #board [data-port] { touch-action: none; }
 #board [data-part] { cursor: grab; }
 #board [data-toggle], #board [data-wire], #board [data-port] { cursor: pointer; }
 .wire-outline { fill: none; stroke: #f7fbfa; stroke-width: 9px; }
 .wire { fill: none; stroke-width: 5px; }
+.wire.shortcut-wire { stroke-width: 7px; }
 .wire.selected-wire { stroke-width: 9px; }
 .wire-target { fill: none; stroke: transparent; stroke-width: 18px; }
 #board .part, #plan .part { color: #243f4b; stroke: #334e5b; stroke-width: 2; }
@@ -38,7 +39,7 @@
 #board text:not([fill]), #plan text:not([fill]) { fill: #17343c; }
 .part-hit { fill: transparent; stroke: transparent; }
 .part.chosen .part-hit, .part-art:focus-visible .part-hit { stroke: #247e7b; stroke-dasharray: 4 3; }
-.part-label { font-weight: 650; paint-order: stroke; }
+.part-label { font-weight: 750; paint-order: stroke; pointer-events: none; }
 #board .part-label, #plan .part-label { stroke: #edf5f4; stroke-width: 4px; }
 .terminal { fill: #f5faf9; stroke: #245861; stroke-width: 3px; }
 .terminal:is(:focus-visible,.active-terminal) { fill: #ffd785; stroke: #864821; }

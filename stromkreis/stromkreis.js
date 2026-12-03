@@ -4,6 +4,11 @@ const $ = id => document.getElementById(id);
 const board = $('board');
 const plan = $('plan');
 const colors = {red: '#a43936', blue: '#225aaf', black: '#223341', green: '#227858'};
+const partPrefixes = {
+  battery: 'B', supply: 'NG', lamp: 'L', switch: 'S', changeover: 'W', button: 'T',
+  voltmeter: 'V', ammeter: 'A', coil: 'SP', junction: 'K', buzzer: 'SU', motor: 'M',
+  fuse: 'F', sample: 'P',
+};
 const blank = () => ({parts: [], wires: [], tripped: false});
 const copy = value => JSON.parse(JSON.stringify(value));
 let state = blank();
@@ -40,7 +45,10 @@ function preset(problem = '') {
     {a: '2:0', b: '1:1', color: 'blue'},
   ];
   if (problem === 'missing') wires.pop();
-  if (problem === 'short') wires.push({a: '1:0', b: '1:1', color: 'green'});
+  if (problem === 'short') {
+    wires.push({a: '1:0', b: '1:1', color: 'green',
+      points: [{x: 280, y: 120}, {x: 280, y: 60}, {x: 400, y: 60}, {x: 400, y: 120}]});
+  }
   return {parts, wires, tripped: false};
 }
 
@@ -337,7 +345,9 @@ function addJunction(index, cursor) {
 }
 function wireMarkup(wire, index, schematic, interactive) {
   const d = pathOf(route(wire));
-  return '<path class="wire-outline" d="'+d+'"/><path class="wire'+(selected?.wire === index ? ' selected-wire' : '')+'" stroke="'+(schematic ? '#314d58' : colors[wire.color])+'" d="'+d+'"/>'+
+  const [a, b] = [wire.a, wire.b].map(id => id.split(':')[0]);
+  const source = a === b && state.parts.find(part => String(part.id) === a && circuitParts[part.type].volts);
+  return '<path class="wire-outline" d="'+d+'"/><path class="wire'+(source ? ' shortcut-wire' : '')+(selected?.wire === index ? ' selected-wire' : '')+'" stroke="'+(schematic && !source ? '#314d58' : colors[wire.color])+'" d="'+d+'"/>'+
     (interactive ? '<path class="wire-target" d="'+d+'" data-wire="'+index+'" role="button" tabindex="0" aria-label="Kabel '+(index+1)+' auswählen"/>' : '');
 }
 const displayNumber = (value, places) => (Math.abs(value) < .5 * 10 ** -places ? 0 : value)
@@ -352,7 +362,16 @@ function partReading(part, readings) {
   return '';
 }
 
-function partMarkup(part, schematic, interactive, power, readings) {
+function partCodes() {
+  const counts = {};
+  return new Map(state.parts.map(part => {
+    const number = (counts[part.type] ?? 0) + 1;
+    counts[part.type] = number;
+    return [part.id, partPrefixes[part.type] + number];
+  }));
+}
+
+function partMarkup(part, code, schematic, interactive, power, readings) {
   const def = circuitParts[part.type];
   const strength = Math.min(1, Math.max(0, power[part.id] ?? 0));
   if (part.inline) {
@@ -368,7 +387,7 @@ function partMarkup(part, schematic, interactive, power, readings) {
     const settings = interactive ? ' data-port="'+id+'" tabindex="0" role="button" aria-label="'+def.name+' '+part.id+' · '+label+'"' : '';
     return '<circle class="terminal'+(id === pendingPort ? ' active-terminal' : '')+'" cx="'+x+'" cy="'+y+'" r="'+(interactive ? 11 : 4)+'"'+settings+'/>';
   }).join('');
-  const movable = interactive ? ' data-part="'+part.id+'" tabindex="0" role="button" aria-label="'+def.name+' '+part.id+' auswählen oder mit Pfeiltasten bewegen"' : '';
+  const movable = interactive ? ' data-part="'+part.id+'" tabindex="0" role="button" aria-label="'+def.name+' '+code+' auswählen oder mit Pfeiltasten bewegen"' : '';
   const toggle = interactive && ['switch','changeover','button'].includes(part.type) ?
     '<g class="part-toggle" data-toggle="'+part.id+'" tabindex="0" role="button" aria-label="'+(part.type === 'button' ? 'Taster gedrückt halten' : 'Schalter umlegen')+'"><rect x="-28" y="-62" width="56" height="22" rx="6"/><text y="-47" text-anchor="middle">'+(part.on ? 'An' : part.type === 'button' ? 'Drücken' : 'Schalten')+'</text></g>' : '';
   const classes = ['part', schematic ? 'schematic' : 'illustrated', part.on ? 'is-on' : '', part.broken ? 'is-broken' : '',
@@ -377,19 +396,19 @@ function partMarkup(part, schematic, interactive, power, readings) {
   const meter = ['voltmeter','ammeter','supply'].includes(part.type);
   const readout = reading && meter && !schematic ? '<text class="meter-readout" fill="#c7f5de" text-anchor="middle" x="'+
     (part.type === 'supply' ? -10 : 0)+'" y="'+(part.type === 'supply' ? -9 : -4)+'">'+reading+'</text>' : '';
-  const label = (part.type === 'sample' ? part.material : def.name) + (part.broken ? ' · defekt' : '') +
-    (reading && (!meter || schematic) ? ' · ' + reading : '');
+  const sideways = part.r % 180 !== 0;
+  const labelX = sideways ? (part.x > 660 ? -56 : 56) : 0;
   return '<g class="'+classes+'" transform="translate('+part.x+' '+part.y+')" style="--power:'+strength+'"><g transform="rotate('+part.r+')">'+
     '<g class="part-art"'+movable+'><rect class="part-hit" x="-54" y="-37" width="108" height="74" rx="8"/>'+
     (schematic ? circuitSymbols : illustratedParts)[part.type]+readout+'</g>'+ports+'</g>'+toggle+
-    '<text class="part-label" text-anchor="middle" y="51">'+label+'</text></g>';
+    '<text class="part-label" text-anchor="middle" x="'+labelX+'" y="'+(sideways ? 5 : 51)+'">'+code+'</text></g>';
 }
-function draw(target, schematic, interactive, {power, readings}) {
+function draw(target, schematic, interactive, {power, readings}, codes) {
   const patternId = target.id + '-grid';
   target.innerHTML = '<defs><pattern id="'+patternId+'" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid-dot" cx="0" cy="0" r="1.6"/></pattern></defs><rect class="board-grid" width="760" height="490" fill="url(#'+patternId+')"/>' +
     state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
     (interactive && pendingPort ? '<path id="cable-preview" class="cable-preview" d="'+pathOf(orthogonalPoints(endpoint(pendingPort), cableCorners, cableCorners.at(-1) ?? endpoint(pendingPort)))+'"/>' : '') +
-    state.parts.map(part => partMarkup(part, schematic, interactive, power, readings)).join('');
+    state.parts.map(part => partMarkup(part, codes.get(part.id), schematic, interactive, power, readings)).join('');
 }
 function render() {
   const focus = document.activeElement;
@@ -399,9 +418,10 @@ function render() {
   const electrical = solveCircuit(state.parts, state.wires, {off: state.tripped});
   if (electrical.tripped) state.tripped = true;
   const view = $('view').value;
-  draw(board, view === 'symbols', true, electrical);
+  const codes = partCodes();
+  draw(board, view === 'symbols', true, electrical, codes);
   $('plan-wrap').hidden = view !== 'both';
-  if (view === 'both') draw(plan, true, false, electrical);
+  if (view === 'both') draw(plan, true, false, electrical, codes);
   if (previous && hadBoardFocus) {
     board.querySelector('[data-'+previous+'="'+focused[previous]+'"]')?.focus({preventScroll: true});
   }
@@ -419,10 +439,10 @@ function render() {
   const part = state.parts.find(item => item.id === selected?.part);
   const wire = selected?.wire;
   $('selection').hidden = !part && wire === undefined;
-  $('selection-title').textContent = part ? circuitParts[part.type].name : 'Kabel '+(wire + 1);
+  $('selection-title').textContent = part ? circuitParts[part.type].name + ' ' + codes.get(part.id) : 'Kabel '+(wire + 1);
   $('rotate').hidden = $('duplicate').hidden = !part || part.inline;
   $('rotate').disabled = Boolean(part?.locked);
-  $('remove').disabled = Boolean(part?.locked);
+  $('remove').disabled = (!part && wire === undefined) || Boolean(part?.locked);
   $('lock-part').hidden = !part || mode === 'eigene';
   $('lock-part').textContent = part?.locked ? 'Position freigeben' : 'Position sichern';
   $('load').disabled = $('import').disabled = mode === 'eigene';
@@ -592,8 +612,7 @@ $('clear').onclick = () => replace(mode === 'eigene' ? copy(baseline) : blank())
 $('reset').onclick = () => replace(copy(baseline));
 $('view').onchange = render;
 $('zoom').onchange = () => {
-  const width = Number($('zoom').value) * 100 + '%';
-  board.style.width = plan.style.width = width;
+  for (const target of [board, plan]) target.style.setProperty('--zoom', $('zoom').value);
 };
 $('night').onchange = () => $('board-scroll').classList.toggle('night', $('night').checked);
 $('wire-junction').onclick = () => {
@@ -635,12 +654,25 @@ $('voltage').replaceChildren(...supplyVoltages.map(value => new Option(displayNu
 $('windings').replaceChildren(...coilTurns.map(value => new Option(value + ' Windungen', value)));
 $('voltage').onchange = () => edit(() => { selectedPart().volts = Number($('voltage').value); });
 $('windings').onchange = () => edit(() => { selectedPart().turns = Number($('windings').value); });
-$('remove').onclick = () => edit(() => {
-  if (selected.part) {
-    state.parts = state.parts.filter(part => part.id !== selected.part);
-    state.wires = state.wires.filter(wire => ![wire.a, wire.b].some(id => id.startsWith(selected.part+':')));
-  } else state.wires.splice(selected.wire, 1);
-  selected = pendingPort = undefined;
+function removeSelection() {
+  if ($('remove').disabled) return;
+  const description = $('selection-title').textContent;
+  edit(() => {
+    if (selected.part) {
+      state.parts = state.parts.filter(part => part.id !== selected.part);
+      state.wires = state.wires.filter(wire => ![wire.a, wire.b].some(id => id.startsWith(selected.part+':')));
+    } else state.wires.splice(selected.wire, 1);
+    selected = pendingPort = undefined;
+    cableCorners = [];
+  });
+  note(description + ' entfernt.');
+}
+$('remove').onclick = removeSelection;
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Delete' || event.repeat || event.defaultPrevented ||
+      event.target.closest('input, textarea, select, [contenteditable]') || $('remove').disabled) return;
+  event.preventDefault();
+  removeSelection();
 });
 $('protection').onclick = () => {
   if (solveCircuit(state.parts, state.wires).tripped) note('Die Sicherung löst noch aus. Entferne zuerst die Ursache.');
