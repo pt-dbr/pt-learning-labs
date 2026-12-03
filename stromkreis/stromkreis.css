@@ -24,7 +24,10 @@
 .board-scroll { width: 100%; overflow: auto; border: 1px solid #839b9e; border-radius: .6rem; background: #eaf2f1; }
 .board-scroll h3 { padding: .4rem .7rem; color: #183137; }
 .board-scroll + .board-scroll { margin-top: .55rem; }
-#board, #plan { width: calc(100% * var(--zoom, 1)); min-width: calc(39rem * var(--zoom, 1)); height: auto; display: block; background: radial-gradient(circle,#9eb7bc 1px,transparent 1.3px) 0 0 / 19px 19px; touch-action: pan-x pan-y; }
+#board, #plan { width: calc(100% * var(--zoom, 1) * var(--board-width-factor, 1)); min-width: calc(39rem * var(--zoom, 1) * var(--board-width-factor, 1)); height: auto; display: block; background: radial-gradient(circle,#9eb7bc 1px,transparent 1.3px) 0 0 / 19px 19px; touch-action: pan-x pan-y; }
+.board-resize { justify-content: flex-end; }
+#board-grip { min-height: 44px; cursor: nwse-resize; touch-action: none; user-select: none; }
+#board-grip span { margin-inline-end: .25em; font-weight: 750; }
 #plan { background: #f1f7f6; }
 #board [data-part], #board [data-toggle], #board [data-port] { touch-action: none; }
 #board [data-part] { cursor: grab; }

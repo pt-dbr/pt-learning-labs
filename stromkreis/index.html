@@ -7,10 +7,10 @@
   <link rel="icon" href="../assets/pt-wabe.png">
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
-  <link rel="stylesheet" href="stromkreis.css?v=4">
+  <link rel="stylesheet" href="stromkreis.css?v=5">
   <script defer src="simulation.js?v=2"></script>
   <script defer src="bauteile.js?v=2"></script>
-  <script defer src="stromkreis.js?v=4"></script>
+  <script defer src="stromkreis.js?v=5"></script>
   <link rel="stylesheet" href="../lab-qr.css">
   <script defer src="../lab-qr.js"></script>
 </head>
@@ -77,6 +77,12 @@
           <button type="button" id="remove" aria-keyshortcuts="Delete" disabled>Auswahl entfernen</button>
         </div>
         <div class="board-scroll" id="board-scroll"><svg id="board" viewBox="0 0 760 490" aria-label="Interaktive Arbeitsfläche"></svg></div>
+        <div class="board-resize tools">
+          <button type="button" id="board-grip" aria-label="Baufeldgröße ändern" aria-describedby="board-size-hint" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Ziehen oder Pfeiltasten verwenden">
+            <span aria-hidden="true">↘</span> Größe ändern
+          </button>
+        </div>
+        <span id="board-size-hint" hidden>Ziehe nach rechts oder unten für mehr Platz. Mit den Pfeiltasten kannst du Breite und Höhe ändern. Ein Klick vergrößert das Baufeld in beide Richtungen.</span>
         <div class="board-scroll" id="plan-wrap" hidden><h3>Schaltplan</h3><svg id="plan" viewBox="0 0 760 490" role="img" aria-label="Schaltplan der aktuellen Schaltung"></svg></div>
         <p id="action-note" class="action-note" aria-live="polite">Wähle die erste Buchse. Tippe bei Bedarf auf das Raster, um Ecken zu setzen. Wähle zum Abschluss die zweite Buchse.</p>
         <div class="tools">

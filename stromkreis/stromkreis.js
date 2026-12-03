@@ -3,6 +3,9 @@
 const $ = id => document.getElementById(id);
 const board = $('board');
 const plan = $('plan');
+const defaultSize = {width: 760, height: 490};
+const maxBoardSize = 2000;
+const boardSize = (circuit = state) => circuit.size ?? defaultSize;
 const colors = {red: '#a43936', blue: '#225aaf', black: '#223341', green: '#227858'};
 const partPrefixes = {
   battery: 'B', supply: 'NG', lamp: 'L', switch: 'S', changeover: 'W', button: 'T',
@@ -223,7 +226,8 @@ function canAdd(type) {
 const grid = 20;
 const snap = value => Math.round(value / grid) * grid;
 function snappedPoint(point) {
-  return {x: Math.max(grid, Math.min(760 - grid, snap(point.x))), y: Math.max(grid, Math.min(490 - grid, snap(point.y)))};
+  const {width, height} = boardSize();
+  return {x: Math.max(grid, Math.min(width - grid, snap(point.x))), y: Math.max(grid, Math.min(height - grid, snap(point.y)))};
 }
 function wireLimit() {
   return mode === 'kiste' ? 8 : mode === 'eigene' ? customTask.maxWires : 48;
@@ -244,10 +248,11 @@ function place(type, point, original = {}) {
 }
 function pointAt(event) {
   const bounds = board.getBoundingClientRect();
-  return {x: (event.clientX - bounds.left) * 760 / bounds.width, y: (event.clientY - bounds.top) * 490 / bounds.height};
+  const {width, height} = boardSize();
+  return {x: (event.clientX - bounds.left) * width / bounds.width, y: (event.clientY - bounds.top) * height / bounds.height};
 }
-function clampPoint({x, y}) {
-  return {x: Math.max(64, Math.min(696, x)), y: Math.max(63, Math.min(427, y))};
+function clampPoint({x, y}, {width, height} = boardSize()) {
+  return {x: Math.max(64, Math.min(width - 64, x)), y: Math.max(63, Math.min(height - 63, y))};
 }
 function terminal(part, port) {
   const [x, y] = portPosition(part.type, port);
@@ -397,7 +402,7 @@ function partMarkup(part, code, schematic, interactive, power, readings) {
   const readout = reading && meter && !schematic ? '<text class="meter-readout" fill="#c7f5de" text-anchor="middle" x="'+
     (part.type === 'supply' ? -10 : 0)+'" y="'+(part.type === 'supply' ? -9 : -4)+'">'+reading+'</text>' : '';
   const sideways = part.r % 180 !== 0;
-  const labelX = sideways ? (part.x > 660 ? -56 : 56) : 0;
+  const labelX = sideways ? (part.x > boardSize().width - 100 ? -56 : 56) : 0;
   return '<g class="'+classes+'" transform="translate('+part.x+' '+part.y+')" style="--power:'+strength+'"><g transform="rotate('+part.r+')">'+
     '<g class="part-art"'+movable+'><rect class="part-hit" x="-54" y="-37" width="108" height="74" rx="8"/>'+
     (schematic ? circuitSymbols : illustratedParts)[part.type]+readout+'</g>'+ports+'</g>'+toggle+
@@ -405,7 +410,10 @@ function partMarkup(part, code, schematic, interactive, power, readings) {
 }
 function draw(target, schematic, interactive, {power, readings}, codes) {
   const patternId = target.id + '-grid';
-  target.innerHTML = '<defs><pattern id="'+patternId+'" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid-dot" cx="0" cy="0" r="1.6"/></pattern></defs><rect class="board-grid" width="760" height="490" fill="url(#'+patternId+')"/>' +
+  const {width, height} = boardSize();
+  target.setAttribute('viewBox', '0 0 '+width+' '+height);
+  target.style.setProperty('--board-width-factor', width / defaultSize.width);
+  target.innerHTML = '<defs><pattern id="'+patternId+'" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid-dot" cx="0" cy="0" r="1.6"/></pattern></defs><rect class="board-grid" width="'+width+'" height="'+height+'" fill="url(#'+patternId+')"/>' +
     state.wires.map((wire, i) => wireMarkup(wire, i, schematic, interactive)).join('') +
     (interactive && pendingPort ? '<path id="cable-preview" class="cable-preview" d="'+pathOf(orthogonalPoints(endpoint(pendingPort), cableCorners, cableCorners.at(-1) ?? endpoint(pendingPort)))+'"/>' : '') +
     state.parts.map(part => partMarkup(part, codes.get(part.id), schematic, interactive, power, readings)).join('');
@@ -608,12 +616,67 @@ $('kit').addEventListener('click', event => {
 function selectedPart() { return state.parts.find(part => part.id === selected?.part); }
 $('undo').onclick = () => history(back, forward);
 $('redo').onclick = () => history(forward, back);
-$('clear').onclick = () => replace(mode === 'eigene' ? copy(baseline) : blank());
+$('clear').onclick = () => replace(mode === 'eigene' ? copy(baseline) : {...blank(), size: boardSize()});
 $('reset').onclick = () => replace(copy(baseline));
 $('view').onchange = render;
 $('zoom').onchange = () => {
   for (const target of [board, plan]) target.style.setProperty('--zoom', $('zoom').value);
 };
+const boardGrip = $('board-grip');
+let resizeDrag;
+let draggedGrip = false;
+
+function resizeBoard(width, height, remember) {
+  const points = [...state.wires.flatMap(wire => wire.points ?? []), ...cableCorners];
+  const minWidth = Math.max(defaultSize.width, ...state.parts.map(part => part.x + 64), ...points.map(point => point.x + grid));
+  const minHeight = Math.max(defaultSize.height, ...state.parts.map(part => part.y + 63), ...points.map(point => point.y + grid));
+  const next = {
+    width: Math.min(maxBoardSize, Math.max(Math.ceil(minWidth), Math.round(width))),
+    height: Math.min(maxBoardSize, Math.max(Math.ceil(minHeight), Math.round(height))),
+  };
+  const current = boardSize();
+  if (next.width === current.width && next.height === current.height) return false;
+  if (remember) record();
+  state.size = next;
+  render();
+  return true;
+}
+
+boardGrip.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const size = boardSize();
+  resizeDrag = {
+    pointer: event.pointerId, x: event.clientX, y: event.clientY, size,
+    unitsPerPixel: size.width / board.getBoundingClientRect().width, recorded: false,
+  };
+  draggedGrip = false;
+  boardGrip.setPointerCapture(event.pointerId);
+});
+boardGrip.addEventListener('pointermove', event => {
+  if (event.pointerId !== resizeDrag?.pointer) return;
+  const {x, y, size, unitsPerPixel, recorded} = resizeDrag;
+  if (!draggedGrip && Math.hypot(event.clientX - x, event.clientY - y) < 6) return;
+  draggedGrip = true;
+  const changed = resizeBoard(size.width + (event.clientX - x) * unitsPerPixel,
+    size.height + (event.clientY - y) * unitsPerPixel, !recorded);
+  resizeDrag.recorded ||= changed;
+});
+boardGrip.addEventListener('lostpointercapture', event => {
+  if (event.pointerId === resizeDrag?.pointer) resizeDrag = undefined;
+});
+boardGrip.addEventListener('click', event => {
+  if (event.detail && draggedGrip) return;
+  const {width, height} = boardSize();
+  resizeBoard(width + 120, height + 100, true);
+});
+boardGrip.addEventListener('keydown', event => {
+  const offsets = {ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40]};
+  if (!Object.hasOwn(offsets, event.key)) return;
+  event.preventDefault();
+  const [dx, dy] = offsets[event.key];
+  const {width, height} = boardSize();
+  resizeBoard(width + dx, height + dy, true);
+});
 $('night').onchange = () => $('board-scroll').classList.toggle('night', $('night').checked);
 $('wire-junction').onclick = () => {
   junctionTool = !junctionTool;
@@ -681,6 +744,9 @@ $('protection').onclick = () => {
 
 function validate(raw) {
   if (!raw || !Array.isArray(raw.parts) || !Array.isArray(raw.wires) || raw.parts.length > 24 || raw.wires.length > 48) throw Error();
+  const {width, height} = boardSize(raw);
+  if (!Number.isInteger(width) || width < defaultSize.width || width > maxBoardSize ||
+      !Number.isInteger(height) || height < defaultSize.height || height > maxBoardSize) throw Error();
   const ids = new Set();
   const ports = new Set();
   const parts = raw.parts.map(part => {
@@ -690,7 +756,7 @@ function validate(raw) {
     ids.add(part.id);
     for (let i=0; i<circuitParts[part.type].ports; i++) ports.add(part.id+':'+i);
     const inline = part.type === 'junction' && part.inline === true;
-    const point = inline ? {x: Math.max(0, Math.min(760, part.x)), y: Math.max(0, Math.min(490, part.y))} : clampPoint(part);
+    const point = inline ? {x: Math.max(0, Math.min(width, part.x)), y: Math.max(0, Math.min(height, part.y))} : clampPoint(part, {width, height});
     return {id: part.id, type: part.type, ...point, r: part.r, inline, on: part.type !== 'button' && part.on === true,
       broken: part.broken === true, locked: part.locked === true,
       ...(part.type === 'sample' ? {material: Object.hasOwn(circuitMaterials, part.material) ? part.material : 'Kupfer'} : {}),
@@ -705,10 +771,10 @@ function validate(raw) {
     links.add(id);
     const points = wire.points ?? [];
     if (!Array.isArray(points) || points.length > 80 || points.some(point => !point ||
-        !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 760 || point.y < 0 || point.y > 490)) throw Error();
+        !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > width || point.y < 0 || point.y > height)) throw Error();
     return {a: wire.a,b: wire.b,color: wire.color,points: points.map(({x,y}) => ({x,y}))};
   });
-  return {parts,wires,tripped: raw.tripped === true};
+  return {parts,wires,tripped: raw.tripped === true, size: {width, height}};
 }
 const storageKey = 'pt-learning-labs:stromkreis:v1';
 $('save').onclick = () => {
@@ -740,11 +806,12 @@ $('import').onchange = async event => {
 };
 $('print').onclick = () => window.print();
 $('png').onclick = async () => {
+  const {width, height} = boardSize();
   const current = $('view').value === 'both' ? plan : board;
   const svg = current.cloneNode(true);
   svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  svg.setAttribute('width', '760');
-  svg.setAttribute('height', '490');
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
   svg.removeAttribute('style');
   const originals = [...current.querySelectorAll('*')];
   [...svg.querySelectorAll('*')].forEach((item, index) => {
@@ -761,10 +828,10 @@ $('png').onclick = async () => {
     image.src = url;
     await image.decode();
     const canvas = document.createElement('canvas');
-    canvas.width = 760; canvas.height = 490;
+    canvas.width = width; canvas.height = height;
     const context = canvas.getContext('2d');
     context.fillStyle = '#eaf2f1';
-    context.fillRect(0,0,760,490);
+    context.fillRect(0,0,width,height);
     context.drawImage(image,0,0);
     canvas.toBlob(blob => { if (blob) download(blob, 'stromkreis.png'); });
   } catch { note('Die Grafik konnte nicht exportiert werden.'); }
