@@ -8,6 +8,9 @@ const pitchSteps = [0,0,1,1,2,3,3,4,4,5,6,6];
 const accidental = {1:'♯', 3:'♯', 6:'♯', 8:'♯', 10:'♭'};
 const durationNames = {4:'Ganze', 2:'Halbe', 1:'Viertel', '.5':'Achtel', '.25':'Sechzehntel'};
 const durations = [4,2,1,.5,.25];
+const quarterWidth = 120;
+const durationText = (duration, rest) => durationNames[String(duration).replace(/^0/, '')] + (rest ? ' Pause' : ' Note');
+const durationFraction = {4:'1', 2:'½', 1:'¼', '.5':'⅛', '.25':'¹⁄₁₆'};
 const storageKey = 'pt-learning-labs:musik:1';
 const maxBars = 4;
 const barSlots = 16;
@@ -158,6 +161,7 @@ function addNote(pitch) {
   project.notes.push({pitch, duration:Number($('duration').value)});
   choose(project.notes.length - 1);
   $('score').parentElement.scrollLeft = $('score').scrollWidth;
+  $('lengths').parentElement.scrollLeft = $('lengths').scrollWidth;
 }
 async function playKey(key, token) {
   if (heldKeys.has(token)) return;
@@ -251,6 +255,76 @@ function renderScore() {
   $('later').disabled = selected >= project.notes.length - 1;
   for (const key of $('piano').children) key.classList.toggle('marked', Number(key.dataset.pitch) === note?.pitch);
   $('note-status').textContent = note ? 'Ausgewählt: ' + (note.pitch === null ? 'Pause' : noteName(note.pitch)) : '';
+  renderLengths();
+}
+function renderLengths() {
+  const timeline = $('lengths');
+  if (!project.notes.length) {
+    timeline.textContent = 'Spiele mit „Töne übernehmen“ einen Ton oder setze eine Pause.';
+    return;
+  }
+  timeline.replaceChildren(...project.notes.map((note, index) => {
+    const block = document.createElement('div');
+    const label = document.createElement('span');
+    const name = note.pitch === null ? 'Pause' : noteName(note.pitch);
+    const handle = button('↔', 'Tonlänge ändern', () => {});
+    handle.className = 'duration-handle';
+    handle.setAttribute('role','slider');
+    handle.setAttribute('aria-valuemin','1');
+    handle.setAttribute('aria-valuemax','5');
+    handle.setAttribute('aria-describedby','length-hint');
+    handle.dataset.lengthHandle = index;
+    label.className = 'duration-label';
+    label.setAttribute('aria-hidden','true');
+    block.className = 'duration-block';
+    block.classList.toggle('is-rest', note.pitch === null);
+    block.classList.toggle('is-selected', index === selected);
+    block.append(label, handle);
+    function preview(duration) {
+      block.style.setProperty('--duration',duration);
+      block.toggleAttribute('data-short', duration <= .5);
+      label.textContent = duration <= .5 ? durationFraction[String(duration).replace(/^0/, '')] : name + ' · ' + durationFraction[duration];
+      handle.setAttribute('aria-label', (index + 1) + '. Zeichen, ' + name + ': Dauer');
+      handle.setAttribute('aria-valuenow', 5 - durations.indexOf(duration));
+      handle.setAttribute('aria-valuetext', durationText(duration, note.pitch === null));
+      block.title = name + ' · ' + durationText(duration, note.pitch === null);
+    }
+    function commit(duration) {
+      note.duration = duration;
+      choose(index);
+      timeline.querySelector('[data-length-handle="'+index+'"]').focus({preventScroll:true});
+      $('note-status').textContent = name + ' · ' + durationText(duration, note.pitch === null);
+    }
+    let drag;
+    handle.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      drag = {id:event.pointerId, x:event.clientX, scroll:timeline.parentElement.scrollLeft, duration:note.duration};
+      handle.setPointerCapture(event.pointerId);
+    };
+    function dragDuration(event) {
+      const pixels = event.clientX - drag.x + timeline.parentElement.scrollLeft - drag.scroll;
+      const length = drag.duration + pixels / quarterWidth;
+      return durations.reduce((best,value) => Math.abs(value-length) < Math.abs(best-length) ? value : best, drag.duration);
+    }
+    handle.onpointermove = event => { if (drag?.id === event.pointerId) preview(dragDuration(event)); };
+    handle.onpointerup = event => {
+      if (drag?.id !== event.pointerId) return;
+      const duration = dragDuration(event);
+      drag = undefined;
+      commit(duration);
+    };
+    handle.onlostpointercapture = () => { if (drag) { drag = undefined; preview(note.duration); } };
+    handle.onkeydown = event => {
+      const direction = {ArrowRight:-1, ArrowUp:-1, ArrowLeft:1, ArrowDown:1}[event.key];
+      if (!direction && !['Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const index = event.key === 'Home' ? durations.length - 1 : event.key === 'End' ? 0 :
+        Math.min(durations.length - 1, Math.max(0, durations.indexOf(note.duration) + direction));
+      commit(durations[index]);
+    };
+    preview(note.duration);
+    return block;
+  }));
 }
 function choose(index) {
   selected = index;

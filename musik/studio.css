@@ -28,3 +28,15 @@
 #score [role="button"] { cursor: pointer; }
 #score .hit { fill: transparent; }
 #score [aria-pressed="true"] .hit, #score [role="button"]:focus-visible .hit { fill: #b7e9e2; }
+#lengths { --quarter-width: 120px; display: flex; align-items: flex-start; width: max-content; min-width: 100%; min-height: 76px; padding-block: 4px 16px; }
+#lengths:has(.duration-block) { background: repeating-linear-gradient(to right,#84969d 0 1px,transparent 1px var(--quarter-width)); }
+.duration-block { position: relative; flex: 0 0 calc(var(--quarter-width) * var(--duration)); height: 54px; }
+.duration-block::before { content: ""; position: absolute; inset: 3px 1px; border: 1px solid #7cc5b9; border-radius: .35rem; background: #275b54; }
+.duration-block.is-rest::before { border-style: dashed; background: #29313a; border-color: #b4a1dd; }
+.duration-block.is-selected::before { border-color: #ffce90; }
+.duration-label { position: absolute; inset: 0 24px 0 6px; align-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.duration-block[data-short] .duration-label { font-size: .73rem; inset-inline: 3px 16px; }
+.music .duration-handle { position: absolute; inset: 4px 0 4px auto; width: 25px; padding: 0; border: 0; border-left: 1px solid currentColor; border-radius: 0 .35rem .35rem 0; background: #367367; color: #fff; cursor: ew-resize; touch-action: none; user-select: none; }
+.music .duration-block[data-short] .duration-handle { width: 16px; }
+.music .is-rest .duration-handle { background: #514367; }
+.music .duration-handle:focus-visible { z-index: 1; }
