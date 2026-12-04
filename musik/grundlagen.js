@@ -5,6 +5,8 @@
     ['c′','cis′','ces′',60], ['d′','dis′','des′',62], ['e′','eis′','es′',64],
     ['f′','fis′','fes′',65], ['g′','gis′','ges′',67], ['a′','ais′','as′',69],
     ['h′','his′','b′',71], ['c′′','cis′′','ces′′',72],
+    ['d′′','dis′′','des′′',74], ['e′′','eis′′','es′′',76],
+    ['f′′','fis′′','fes′′',77], ['g′′','gis′′','ges′′',79],
   ];
   const values = [
     ['Ganze Note',4,'4'], ['Halbe Note',2,'2'], ['Viertelnote',1,'1'],
@@ -12,17 +14,22 @@
   ];
   const staffLine = y => '<path d="M12 '+y+'H248"/>';
   const clef = 'M138 121 C130 110 139 98 151 100 C164 102 168 117 161 128 C151 143 122 143 107 130 C91 115 102 96 119 83 C139 67 161 59 164 37 C166 24 159 14 153 18 C141 26 134 51 137 74 L156 171 C159 187 147 195 136 190 C127 187 124 181 127 176';
-  let pitch = 0, sign = 0, quiz = -1;
+  let pitch = 0, sign = 0;
+  const roundSize = 12;
+  let round = [];
+  let questionIndex = 0;
+  let solved = 0;
 
   function drawStaff(index, alteration = 0) {
     const y = 110 - index * 6;
+    const stem = y >= 74 ? 'M165 '+y+'v-30' : 'M151 '+y+'v30';
     return '<svg class="basic-staff" viewBox="0 0 260 128" role="img" aria-label="Notensystem mit einer Note im Violinschlüssel">'+
       '<g class="staff-lines">'+[50,62,74,86,98].map(staffLine).join('')+'</g>'+
-      '<path class="small-clef" d="'+clef+'" transform="translate(-13 14) scale(.43 .68)"/>'+
+      '<path class="small-clef" d="'+clef+'" transform="translate(-13 14) scale(.43 .60)"/>'+
       (index === 0 ? '<path class="ledger" d="M141 110h34"/>' : '')+
       (alteration ? '<text x="127" y="'+(y+6)+'" font-size="24">'+(alteration > 0 ? '♯' : '♭')+'</text>' : '')+
       '<ellipse class="note-head" cx="158" cy="'+y+'" rx="8" ry="5.6" transform="rotate(-16 158 '+y+')"/>'+
-      '<path class="ledger" d="M165 '+y+'v-30"/></svg>';
+      '<path class="ledger" d="'+stem+'"/></svg>';
   }
   function displayPitch() {
     $('basic-staff').innerHTML = drawStaff(pitch,sign);
@@ -47,25 +54,92 @@
     const midi = notes[pitch][3] + sign;
     if (await enablePiano() && current === generation) studioAudio.keys(midi,studioAudio.now()+.02,1);
   };
-  function newQuiz() {
-    quiz = (quiz + 1 + Math.floor(Math.random() * (notes.length - 1))) % notes.length;
-    const alteration = $('quiz-signs').checked ? [-1,1][Math.floor(Math.random()*2)] : 0;
-    const answerIndex = alteration > 0 ? 1 : alteration < 0 ? 2 : 0;
-    const answer = notes[quiz][answerIndex];
-    const options = new Set([answer,notes[quiz][0]]);
-    for (let offset = 1; options.size < 4; offset++) options.add(notes[(quiz+offset)%notes.length][answerIndex]);
-    $('pitch-quiz-staff').innerHTML = drawStaff(quiz,alteration);
+  function shuffle(items) {
+    const result = [...items];
+    for (let i = result.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [result[i],result[j]] = [result[j],result[i]];
+    }
+    return result;
+  }
+  const noteNameIndex = alteration => alteration > 0 ? 1 : alteration < 0 ? 2 : 0;
+  function startRound() {
+    const mode = $('quiz-mode').value;
+    const alterations = {plain:[0],sharp:[1],flat:[-1],mixed:[0,1,-1]}[mode];
+    const perType = roundSize / alterations.length;
+    round = shuffle(alterations.flatMap(alteration => shuffle(notes.map((_,index) => index))
+      .slice(0,perType).map(index => ({index,alteration}))));
+    questionIndex = solved = 0;
+    showQuestion();
+  }
+  function showQuestion() {
+    const {index,alteration} = round[questionIndex];
+    const nameIndex = noteNameIndex(alteration);
+    const answer = notes[index][nameIndex];
+    const options = new Set([answer,notes[index][0]]);
+    if ($('quiz-mode').value === 'mixed' && alteration) options.add(notes[index][noteNameIndex(-alteration)]);
+    for (const note of shuffle(notes)) {
+      if (options.size >= 4) break;
+      options.add(note[nameIndex]);
+    }
+    $('pitch-progress').textContent = 'Aufgabe '+(questionIndex+1)+' von '+round.length;
+    $('pitch-next').textContent = questionIndex === round.length-1 ? 'Runde beenden' : 'Nächste Note';
+    $('pitch-quiz-staff').innerHTML = drawStaff(index,alteration);
     $('pitch-answers').replaceChildren(...[...options].sort((a,b) => a.localeCompare(b,'de')).map(name => button(name,name, () => {
+      if (name === answer) {
+        solved++;
+        for (const option of $('pitch-answers').children) option.disabled = true;
+      }
       $('pitch-feedback').textContent = name === answer ? 'Richtig! Das ist '+name+'.' :
         alteration ? 'Bestimme zuerst den Stammton. Achte dann darauf, ob ein Kreuz ihn erhöht oder ein Be ihn erniedrigt.' :
           'Schau noch einmal. g′ liegt auf der zweiten Linie von unten. Zähle von dort die Linien und Zwischenräume.';
     })));
     $('pitch-feedback').textContent = 'Wähle den passenden Notennamen.';
   }
-  $('pitch-next').onclick = newQuiz;
-  $('quiz-signs').onchange = newQuiz;
-  newQuiz();
+  $('pitch-next').onclick = () => {
+    if (questionIndex === round.length) { startRound(); return; }
+    questionIndex++;
+    if (questionIndex < round.length) { showQuestion(); return; }
+    $('pitch-progress').textContent = 'Runde abgeschlossen.';
+    $('pitch-quiz-staff').replaceChildren();
+    $('pitch-answers').replaceChildren();
+    $('pitch-feedback').textContent = 'Du hast '+solved+' von '+round.length+' Noten richtig benannt.';
+    $('pitch-next').textContent = 'Neue Runde';
+  };
+  $('quiz-mode').onchange = startRound;
+  startRound();
   displayPitch();
+
+  let pair, askHigher;
+  function nextPair() {
+    stop();
+    const low = 60 + Math.floor(Math.random()*13);
+    const high = low + 2 + Math.floor(Math.random()*8);
+    pair = shuffle([low,high]);
+    askHigher = Math.random() < .5;
+    $('hear-question').textContent = askHigher ? 'Welcher Ton ist höher?' : 'Welcher Ton ist tiefer?';
+    $('hear-feedback').textContent = 'Höre dir zuerst beide Töne an.';
+    $('hear-a').disabled = $('hear-b').disabled = true;
+  }
+  $('hear-pair').onclick = async () => {
+    stop();
+    const current = generation;
+    if (!await enablePiano() || current !== generation) return;
+    const time = studioAudio.now() + .04;
+    studioAudio.keys(pair[0],time,.55);
+    studioAudio.keys(pair[1],time+.8,.55);
+    $('hear-a').disabled = $('hear-b').disabled = false;
+    $('hear-feedback').textContent = 'Welcher Ton passt zur Frage?';
+  };
+  function checkPair(index) {
+    const right = askHigher ? pair[index] > pair[1-index] : pair[index] < pair[1-index];
+    $('hear-feedback').textContent = right ? 'Richtig! Ton '+(index === 0 ? 'A' : 'B')+' ist '+(askHigher ? 'höher.' : 'tiefer.') :
+      'Hör das Paar noch einmal. Achte darauf, ob der zweite Ton höher oder tiefer als der erste klingt.';
+  }
+  $('hear-a').onclick = () => checkPair(0);
+  $('hear-b').onclick = () => checkPair(1);
+  $('hear-next').onclick = nextPair;
+  nextPair();
 
   function valueSymbol(duration) {
     return '<svg class="value-symbol" viewBox="0 0 56 50" aria-hidden="true">'+

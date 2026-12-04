@@ -14,7 +14,7 @@
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
   <script defer src="studio.js?v=9"></script>
-  <script defer src="grundlagen.js"></script>
+  <script defer src="grundlagen.js?v=2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -53,10 +53,10 @@
     </section>
     <section class="panel" id="basics" hidden>
       <h2>Notengrundlagen · Klasse 5–6</h2>
-      <nav class="controls" aria-label="Notengrundlagen"><a class="button" href="#notenlernen">Notennamen &amp; Vorzeichen</a><a class="button" href="#werte-lernen">Notenwerte</a><a class="button" href="#schluessel-malen">Violinschlüssel zeichnen</a></nav>
+      <nav class="controls" aria-label="Notengrundlagen"><a class="button" href="#notenlernen">Notennamen &amp; Vorzeichen</a><a class="button" href="#tonhoehe-hoeren">Tonhöhe hören</a><a class="button" href="#werte-lernen">Notenwerte</a><a class="button" href="#schluessel-malen">Violinschlüssel zeichnen</a></nav>
       <section id="notenlernen" class="music-lesson">
         <h3>Notennamen und Vorzeichen</h3>
-        <p>Im Violinschlüssel liegt g′ auf der zweiten Linie von unten. Tippe auf die Notennamen und beobachte, wie der Tonkopf von c′ bis c′′ aufwärts wandert.</p>
+        <p>Im Violinschlüssel liegt g′ auf der zweiten Linie von unten. Tippe auf die Notennamen und beobachte, wie der Tonkopf von c′ bis g′′ aufwärts wandert.</p>
         <div id="basic-notes" class="controls" aria-label="Notennamen"></div>
         <div class="basic-demo">
           <div id="basic-staff"></div>
@@ -73,12 +73,30 @@
           </div>
         </div>
         <details><summary>Übung · Welche Note siehst du?</summary>
-          <label><input id="quiz-signs" type="checkbox"> Auch mit Kreuz und Be üben</label>
+          <label>Übungsrunde <select id="quiz-mode">
+            <option value="plain">Notennamen · ohne Vorzeichen</option>
+            <option value="sharp">Mit Kreuz ♯</option>
+            <option value="flat">Mit Be ♭</option>
+            <option value="mixed">Gemischt · ohne Vorzeichen, mit ♯ und ♭</option>
+          </select></label>
+          <p id="pitch-progress"></p>
           <div id="pitch-quiz-staff"></div>
           <div id="pitch-answers" class="controls"></div>
           <p id="pitch-feedback" class="basic-result" role="status"></p>
-          <button type="button" id="pitch-next">Neue Note</button>
+          <button type="button" id="pitch-next">Nächste Note</button>
         </details>
+      </section>
+      <section id="tonhoehe-hoeren" class="music-lesson">
+        <h3>Tonhöhe hören</h3>
+        <p>Du hörst zuerst Ton A und danach Ton B. Spiele das Tonpaar so oft ab, wie du möchtest.</p>
+        <p><strong id="hear-question"></strong></p>
+        <div class="controls">
+          <button type="button" id="hear-pair">Ton A und Ton B anhören</button>
+          <button type="button" id="hear-a" disabled>Ton A</button>
+          <button type="button" id="hear-b" disabled>Ton B</button>
+          <button type="button" id="hear-next">Neues Tonpaar</button>
+        </div>
+        <p id="hear-feedback" class="basic-result" role="status">Höre dir zuerst beide Töne an.</p>
       </section>
       <section id="werte-lernen" class="music-lesson">
         <h3>Notenwerte</h3>
