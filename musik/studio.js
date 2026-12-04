@@ -615,3 +615,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
 window.addEventListener('pagehide', stop);
 renderBeat();
 renderScore();
+if (new URLSearchParams(location.search).get('bereich') === 'notenwerkstatt') {
+  document.querySelector('[data-studio="basics"]').click();
+  document.title = 'Die Notenwerkstatt · PT-Learning-Labs';
+  document.querySelector('.music h1').textContent = 'Die Notenwerkstatt';
+  $('lab-qr-title').textContent = 'Die Notenwerkstatt';
+  const image = $('lab-qr').querySelector('img');
+  image.src = '../assets/qr-notenwerkstatt.svg';
+  image.alt = 'QR-Code zur Notenwerkstatt';
+  const link = $('lab-qr').querySelector('a');
+  link.href += '?bereich=notenwerkstatt';
+  link.textContent = link.href;
+}
