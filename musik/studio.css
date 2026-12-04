@@ -24,7 +24,7 @@
 #piano .black-key { position: absolute; z-index: 1; width: 30px; height: 81px; background: #23242f; color: white; }
 #piano .sounding, #piano .marked { background: #88dbd0; color: #162028; }
 .note-score { min-width: max-content; background: #f5f0e9; color: #172028; border-radius: .4rem; overflow: hidden; }
-.note-score svg { display: block; width: calc(var(--score-inset) + 16 * var(--quarter-width)); height: auto; max-width: none; fill: currentColor; stroke: none; }
+.note-score svg { display: block; width: var(--score-width); height: auto; max-width: none; fill: currentColor; stroke: none; }
 .note-score svg text { stroke: none; }
 .note-score [role="button"] { cursor: pointer; }
 .note-score .hit { fill: transparent; stroke: none; }
@@ -43,7 +43,7 @@
 .music .duration-handle:focus-visible { z-index: 1; }
 .score-line { margin-block: .9rem; }
 .score-line h4 { margin: 0 0 .25rem; }
-.score-line .note-lengths { min-width: calc(var(--score-inset) + 16 * var(--quarter-width)); }
+.score-line .note-lengths { min-width: var(--score-width); }
 .note-score svg { color: #172028; }
 @page { size: A4 landscape; margin: 12mm; }
 @media print {

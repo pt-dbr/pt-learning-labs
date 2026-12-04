@@ -10,11 +10,12 @@ const durationNames = {4:'Ganze', 2:'Halbe', 1:'Viertel', '.5':'Achtel', '.25':'
 const durations = [4,2,1,.5,.25];
 const quarterWidth = 64;
 const scoreInset = 52;
-const beatsPerBar = 4;
 const barsPerLine = 4;
-const beatsPerLine = beatsPerBar * barsPerLine;
 const maxLines = 16;
-const maxNotes = beatsPerLine * maxLines * 4;
+const maxNotes = 4 * barsPerLine * maxLines * 4;
+const meterOptions = [2,3,4,6];
+const quartersPerBar = meter => meter === 6 ? 3 : meter;
+const quartersPerLine = meter => quartersPerBar(meter) * barsPerLine;
 const noteTempos = [
   [50,'Largo','sehr langsam und breit'],
   [66,'Adagio','langsam und ruhig'],
@@ -31,7 +32,7 @@ const maxBars = 4;
 const barSlots = 16;
 const emptySteps = () => tracks.map(() => Array(maxBars * barSlots).fill(false));
 let project = {
-  version: 2, tempo: 100, noteTempo: 88, meter: 4, division: 4, bars: 1, noteLines: 1, click: false,
+  version: 2, tempo: 100, noteTempo: 88, meter: 4, noteMeter: 4, division: 4, bars: 1, noteLines: 1, click: false,
   steps: emptySteps(), levels: tracks.map(() => 75), muted: tracks.map(() => false), notes: [],
 };
 let selected = -1;
@@ -183,7 +184,7 @@ function addNote(pitch) {
   handle?.closest('.scroller').scrollTo({left:Math.max(0, handle.offsetLeft + handle.parentElement.offsetLeft - 320)});
 }
 function fits(extra) {
-  if (totalBeats(project.notes) + extra <= project.noteLines * beatsPerLine) return true;
+  if (totalBeats(project.notes) + extra <= project.noteLines * quartersPerLine(project.noteMeter)) return true;
   $('note-status').textContent = project.noteLines < maxLines ? 'Die Zeilen sind voll. Öffne mit „Weitere 4 Takte“ eine neue Zeile.' : 'Das Stück nutzt bereits alle 64 Takte.';
   return false;
 }
@@ -255,6 +256,7 @@ function noteSymbol(note, x, sign) {
   return mark;
 }
 function partitionNotes() {
+  const beatsPerLine = quartersPerLine(project.noteMeter);
   const rows = Array.from({length:project.noteLines}, () => []);
   let time = 0;
   project.notes.forEach((note,index) => {
@@ -270,7 +272,8 @@ function partitionNotes() {
   return rows;
 }
 function scoreMarkup(segments, lineIndex) {
-  const width = scoreInset + beatsPerLine * quarterWidth;
+  const beatsPerBar = quartersPerBar(project.noteMeter);
+  const width = scoreInset + quartersPerLine(project.noteMeter) * quarterWidth;
   const lines = [54,66,78,90,102].map(y => '<path d="M12 '+y+'H'+width+'"/>').join('');
   const barLines = Array.from({length:barsPerLine}, (_,index) => {
     const x = scoreInset + (index + 1) * beatsPerBar * quarterWidth;
@@ -309,12 +312,14 @@ function scoreMarkup(segments, lineIndex) {
     const label = (note.pitch === null ? 'Pause' : noteName(note.pitch)) + ', ' + durationText(note.duration,note.pitch === null);
     return '<g role="button" tabindex="0" data-note="'+index+'" aria-label="'+label+'" aria-pressed="'+(index === selected)+'"><rect class="hit" x="'+(scoreInset + position * quarterWidth)+'" y="12" width="'+(duration * quarterWidth)+'" height="118"/>'+symbol+'</g>';
   }).join('');
-  const timeSignature = lineIndex === 0 ? '<text x="37" y="75">4</text><text x="37" y="97">4</text>' : '';
+  const timeSignature = lineIndex === 0 ? '<text x="37" y="75">'+project.noteMeter+
+    '</text><text x="37" y="97">'+(project.noteMeter === 6 ? 8 : 4)+'</text>' : '';
   return '<svg viewBox="0 0 '+width+' 138" width="'+width+'" height="138" aria-label="Notensystem im Violinschlüssel"><g stroke="currentColor">'+lines+barLines+
     '</g><text x="12" y="100" font-size="50">𝄞</text>'+timeSignature+'<g stroke="currentColor" stroke-width="1.25">'+events+'</g></svg>';
 }
 function renderScore() {
   const timeline = $('note-timeline');
+  timeline.style.setProperty('--score-width', scoreInset + quartersPerLine(project.noteMeter) * quarterWidth + 'px');
   const scrollByLine = [...timeline.querySelectorAll('.scroller')].map(line => line.scrollLeft);
   timeline.replaceChildren(...partitionNotes().map((segments,index) => {
     const row = document.createElement('section');
@@ -462,8 +467,9 @@ function validProject(data) {
   const rows = (items, check) => Array.isArray(items) && items.length === tracks.length && items.every(check);
   const boolean = value => typeof value === 'boolean';
   const legacy = data?.version === 1;
-  if ((!legacy && data?.version !== 2) || !validNumber(data.tempo, 45, 200) || ![3,4,6].includes(data.meter) ||
+  if ((!legacy && data?.version !== 2) || !validNumber(data.tempo, 45, 200) || !meterOptions.includes(data.meter) ||
       ![2,4].includes(data.division) || !boolean(data.click) ||
+      (data.noteMeter !== undefined && !meterOptions.includes(data.noteMeter)) ||
       (data.noteTempo !== undefined && !validNumber(data.noteTempo, 40, 200)) ||
       (!legacy && !validNumber(data.bars, 1, maxBars)) ||
       !rows(data.steps, row => Array.isArray(row) && row.length === (legacy ? barSlots : maxBars * barSlots) && row.every(boolean)) ||
@@ -473,12 +479,13 @@ function validProject(data) {
       !data.notes.every(note => note && (note.pitch === null || validNumber(note.pitch,60,84)) && durations.includes(note.duration))) {
     throw new Error('Ungültiges Musikprojekt');
   }
-  const required = Math.max(1, Math.ceil(totalBeats(data.notes) / beatsPerLine));
+  const noteMeter = data.noteMeter ?? 4;
+  const required = Math.max(1, Math.ceil(totalBeats(data.notes) / quartersPerLine(noteMeter)));
   if (required > maxLines) throw new Error('Das Stück ist zu lang');
   const noteLines = Math.max(required, data.noteLines ?? 1);
   const noteTempo = data.noteTempo ?? data.tempo;
-  if (!legacy) return {...data, noteLines, noteTempo};
-  return {...data, version: 2, bars: 1, noteLines, noteTempo,
+  if (!legacy) return {...data, noteLines, noteTempo, noteMeter};
+  return {...data, version: 2, bars: 1, noteLines, noteTempo, noteMeter,
     steps: data.steps.map(row => [...row, ...Array((maxBars - 1) * barSlots).fill(false)])};
 }
 function loadProject(raw) {
@@ -486,6 +493,7 @@ function loadProject(raw) {
   stop();
   project = next;
   for (const id of ['tempo','meter','division','bars']) $(id).value = project[id];
+  $('note-meter').value = project.noteMeter;
   $('click').checked = project.click;
   syncNoteTempo();
   renderBeat();
@@ -535,6 +543,18 @@ $('note-tempo').onchange = () => {
   renderScore();
 };
 syncNoteTempo();
+$('note-meter').onchange = () => {
+  const meter = Number($('note-meter').value);
+  const lines = Math.ceil(totalBeats(project.notes) / quartersPerLine(meter));
+  if (lines > maxLines) {
+    $('note-meter').value = project.noteMeter;
+    $('note-status').textContent = 'Das Stück passt in dieser Taktart nicht in 64 Takte.';
+    return;
+  }
+  project.noteMeter = meter;
+  project.noteLines = Math.max(project.noteLines, lines);
+  renderScore();
+};
 $('click').onchange = () => { project.click = $('click').checked; };
 $('volume').oninput = () => studioAudio.volume(Number($('volume').value) / 100);
 $('example').onclick = () => {

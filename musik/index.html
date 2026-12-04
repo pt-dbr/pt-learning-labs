@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
-  <link rel="stylesheet" href="studio.css?v=6">
+  <link rel="stylesheet" href="studio.css?v=7">
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
-  <script defer src="studio.js?v=7"></script>
+  <script defer src="studio.js?v=8"></script>
 </head>
 <body>
   <header class="site-header">
@@ -39,7 +39,7 @@
       <div class="controls">
         <button id="beat-play" type="button">Abspielen</button><button id="stop" type="button">Stopp</button>
         <label>Tempo <input id="tempo" type="number" min="45" max="200" value="100"> BPM</label>
-        <label>Takt <select id="meter"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option></select></label>
+        <label>Taktart <select id="meter"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></label>
         <label>Anzahl der Takte <select id="bars"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
         <label>Raster <select id="division"><option value="2">Achtel</option><option value="4" selected>Sechzehntel</option></select></label>
         <label><input id="click" type="checkbox"> Metronom</label>
@@ -56,16 +56,19 @@
         <label><input id="capture" type="checkbox" checked> Töne übernehmen</label>
         <label>Notenwert <select id="duration"><option value="4">Ganze</option><option value="2">Halbe</option><option value="1" selected>Viertel</option><option value=".5">Achtel</option><option value=".25">Sechzehntel</option></select></label>
         <button id="rest" type="button">Pause setzen</button>
-        <label>Spieltempo <select id="note-tempo-preset" aria-describedby="tempo-hint"></select></label>
-        <label>Viertel pro Minute <input id="note-tempo" type="number" min="40" max="200" value="88" aria-describedby="tempo-hint"></label>
         <button id="note-play" type="button">Tonfolge abspielen</button>
         <button id="note-stop" type="button">Stopp</button>
       </div>
-      <p id="tempo-hint">BPM gibt an, wie viele Viertelschläge in eine Minute passen. Die BPM-Werte der Tempobegriffe sind Beispiele.</p>
       <h3>Tonlängen</h3>
-      <p id="length-hint">Jede Zeile fasst vier Takte im 4/4-Takt. Ziehe am rechten Rand eines Balkens, um die Dauer zu ändern.</p>
-      <div class="controls"><button id="add-line" type="button">Weitere 4 Takte</button><button id="print-score" type="button">Noten drucken</button><span id="score-size"></span></div>
+      <p id="length-hint">Jede Zeile fasst vier Takte. Ziehe am rechten Rand eines Balkens, um die Dauer zu ändern.</p>
       <div id="note-timeline" aria-label="Partitur"></div>
+      <div class="controls">
+        <label>Taktart <select id="note-meter"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></label>
+        <label>Spieltempo <select id="note-tempo-preset" aria-describedby="tempo-hint"></select></label>
+        <label>Viertel pro Minute <input id="note-tempo" type="number" min="40" max="200" value="88" aria-describedby="tempo-hint"></label>
+      </div>
+      <p id="tempo-hint">Hier zählt BPM die Viertelschläge pro Minute. Die BPM-Werte zu Andante, Allegro und den anderen Tempobegriffen sind Beispiele.</p>
+      <div class="controls"><button id="add-line" type="button">Weitere 4 Takte</button><button id="print-score" type="button">Noten drucken</button><span id="score-size"></span></div>
       <p>Wähle eine Note oder Pause im Notensystem, um sie zu bearbeiten.</p>
       <div class="controls" id="edit-note" hidden>
         <button id="lower" type="button">Halbton tiefer</button><button id="raise" type="button">Halbton höher</button>
