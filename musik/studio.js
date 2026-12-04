@@ -9,16 +9,20 @@ const accidental = {1:'♯', 3:'♯', 6:'♯', 8:'♯', 10:'♭'};
 const durationNames = {4:'Ganze', 2:'Halbe', 1:'Viertel', '.5':'Achtel', '.25':'Sechzehntel'};
 const durations = [4,2,1,.5,.25];
 const storageKey = 'pt-learning-labs:musik:1';
-const emptySteps = () => tracks.map(() => Array(16).fill(false));
+const maxBars = 4;
+const barSlots = 16;
+const emptySteps = () => tracks.map(() => Array(maxBars * barSlots).fill(false));
 let project = {
-  version: 1, tempo: 100, meter: 4, division: 4, click: false,
+  version: 2, tempo: 100, meter: 4, division: 4, bars: 1, click: false,
   steps: emptySteps(), levels: tracks.map(() => 75), muted: tracks.map(() => false), notes: [],
 };
 let selected = -1;
 let interval, frame, generation = 0;
 const heldKeys = new Map();
 const stepButtons = [];
-const stepCount = () => project.meter * project.division / (project.meter === 6 ? 2 : 1);
+const barLength = () => project.meter * project.division / (project.meter === 6 ? 2 : 1);
+const stepCount = () => project.bars * barLength();
+const slot = column => Math.floor(column / barLength()) * barSlots + column % barLength();
 const stepsPerBeat = () => project.meter === 6 ? project.division * 1.5 : project.division;
 const noteName = midi => pitchNames[midi % 12] + (Math.floor(midi / 12) - 1);
 
@@ -35,6 +39,12 @@ async function enableSound() {
   try { await studioAudio.start(); $('audio-error').textContent = ''; return true; }
   catch { $('audio-error').textContent = 'Audio konnte nicht gestartet werden. Tippe erneut auf eine Taste oder auf Abspielen.'; return false; }
 }
+async function enablePiano() {
+  if (!await enableSound()) return false;
+  try { await studioAudio.preparePiano(); }
+  catch { $('audio-error').textContent = 'Eine Klavieraufnahme konnte nicht geladen werden. Die Klaviatur bleibt spielbar.'; }
+  return true;
+}
 function button(text, title, action) {
   const element = document.createElement('button');
   element.type = 'button';
@@ -46,8 +56,19 @@ function button(text, title, action) {
 function renderBeat() {
   const table = $('steps');
   table.replaceChildren();
-  const header = table.createTHead().insertRow();
-  for (const label of ['Spur','Pegel','Stumm', ...Array.from({length:stepCount()}, (_, index) => index + 1)]) {
+  const head = table.createTHead();
+  const barHeader = head.insertRow();
+  const spacer = barHeader.insertCell();
+  spacer.colSpan = 3;
+  for (let bar = 1; bar <= project.bars; bar++) {
+    const th = document.createElement('th');
+    th.colSpan = barLength();
+    th.className = 'bar-start';
+    th.textContent = 'Takt ' + bar;
+    barHeader.append(th);
+  }
+  const header = head.insertRow();
+  for (const label of ['Spur','Pegel','Stumm', ...Array.from({length:stepCount()}, (_, index) => index % barLength() + 1)]) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = label;
@@ -76,19 +97,22 @@ function renderBeat() {
     mute.setAttribute('aria-pressed', project.muted[row]);
     line.insertCell().append(mute);
     stepButtons[row] = Array.from({length:stepCount()}, (_, column) => {
-      const pad = button('·', name + ', Schritt ' + (column + 1), () => {
-        project.steps[row][column] = !project.steps[row][column];
+      const step = slot(column);
+      const pad = button('·', name + ', Takt ' + (Math.floor(column / barLength()) + 1) +
+        ', Schritt ' + (column % barLength() + 1), () => {
+        project.steps[row][step] = !project.steps[row][step];
         setPad();
       });
       function setPad() {
-        const on = project.steps[row][column];
+        const on = project.steps[row][step];
         pad.setAttribute('aria-pressed', on);
         pad.textContent = on ? '●' : '·';
       }
       pad.className = 'step';
       setPad();
       const cell = line.insertCell();
-      if (column % stepsPerBeat() === 0) cell.className = 'beat-start';
+      if (column % barLength() === 0) cell.className = 'bar-start';
+      else if (column % stepsPerBeat() === 0) cell.className = 'beat-start';
       cell.append(pad);
       return pad;
     });
@@ -105,11 +129,11 @@ async function playBeat() {
     if (time < now) time = now + .025;
     while (time < now + .12) {
       tracks.forEach(([id], row) => {
-        if (project.steps[row][index] && !project.muted[row] && project.levels[row]) {
+        if (project.steps[row][slot(index)] && !project.muted[row] && project.levels[row]) {
           studioAudio.drum(id, time, project.levels[row] / 100);
         }
       });
-      if (project.click && index % stepsPerBeat() === 0) studioAudio.drum('click', time, index ? .4 : 1);
+      if (project.click && index % stepsPerBeat() === 0) studioAudio.drum('click', time, index % barLength() ? .4 : 1);
       queue.push({time, index});
       time += 60 / project.tempo / stepsPerBeat();
       index = (index + 1) % stepCount();
@@ -141,7 +165,7 @@ async function playKey(key, token) {
   const current = generation;
   heldKeys.set(token, voice);
   key.classList.add('sounding');
-  if (!await enableSound()) { releaseKey(token); return; }
+  if (!await enablePiano()) { releaseKey(token); return; }
   if (generation !== current || (!voice.released && heldKeys.get(token) !== voice)) return;
   const midi = Number(key.dataset.pitch);
   voice.end = studioAudio.keys(midi, studioAudio.now() + .008, voice.released ? .25 : 1.7);
@@ -260,7 +284,7 @@ function moveNote(delta) {
 async function playNotes() {
   stop();
   const current = generation;
-  if (!await enableSound() || generation !== current) return;
+  if (!await enablePiano() || generation !== current) return;
   let time = studioAudio.now() + .05;
   for (const {pitch,duration} of project.notes) {
     const length = duration * 60 / project.tempo;
@@ -273,21 +297,25 @@ function validProject(data) {
   const validNumber = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
   const rows = (items, check) => Array.isArray(items) && items.length === tracks.length && items.every(check);
   const boolean = value => typeof value === 'boolean';
-  if (data?.version !== 1 || !validNumber(data.tempo, 45, 200) || ![3,4,6].includes(data.meter) ||
+  const legacy = data?.version === 1;
+  if ((!legacy && data?.version !== 2) || !validNumber(data.tempo, 45, 200) || ![3,4,6].includes(data.meter) ||
       ![2,4].includes(data.division) || !boolean(data.click) ||
-      !rows(data.steps, row => Array.isArray(row) && row.length === 16 && row.every(boolean)) ||
+      (!legacy && !validNumber(data.bars, 1, maxBars)) ||
+      !rows(data.steps, row => Array.isArray(row) && row.length === (legacy ? barSlots : maxBars * barSlots) && row.every(boolean)) ||
       !rows(data.levels, level => validNumber(level,0,100)) || !rows(data.muted, boolean) ||
       !Array.isArray(data.notes) || data.notes.length > 32 ||
       !data.notes.every(note => note && (note.pitch === null || validNumber(note.pitch,60,84)) && durations.includes(note.duration))) {
     throw new Error('Ungültiges Musikprojekt');
   }
-  return data;
+  if (!legacy) return data;
+  return {...data, version: 2, bars: 1,
+    steps: data.steps.map(row => [...row, ...Array((maxBars - 1) * barSlots).fill(false)])};
 }
 function loadProject(raw) {
   const next = validProject(JSON.parse(raw));
   stop();
   project = next;
-  for (const id of ['tempo','meter','division']) $(id).value = project[id];
+  for (const id of ['tempo','meter','division','bars']) $(id).value = project[id];
   $('click').checked = project.click;
   renderBeat();
   choose(-1);
@@ -306,7 +334,7 @@ for (const tab of document.querySelectorAll('[data-studio]')) {
     }
   };
 }
-for (const id of ['meter','division']) $(id).onchange = () => {
+for (const id of ['meter','division','bars']) $(id).onchange = () => {
   stop();
   project[id] = Number($(id).value);
   renderBeat();
@@ -322,9 +350,10 @@ $('example').onclick = () => {
   project.steps = emptySteps();
   for (let i = 0; i < stepCount(); i++) {
     if (i % stepsPerBeat() !== 0) continue;
-    project.steps[i === 0 || (project.meter === 4 && i === 2 * stepsPerBeat()) ? 0 : 1][i] = true;
-    project.steps[2][i] = true;
-    project.steps[2][i + Math.floor(stepsPerBeat() / 2)] = true;
+    const inBar = i % barLength();
+    project.steps[inBar === 0 || (project.meter === 4 && inBar === 2 * stepsPerBeat()) ? 0 : 1][slot(i)] = true;
+    project.steps[2][slot(i)] = true;
+    project.steps[2][slot(i + Math.floor(stepsPerBeat() / 2))] = true;
   }
   renderBeat();
 };

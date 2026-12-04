@@ -1,7 +1,8 @@
 'use strict';
 
 const studioAudio = (() => {
-  let context, output, noise;
+  let context, output, noise, piano;
+  const pianoBuffers = new Map();
   let volume = .35;
   const active = new Set();
   async function start() {
@@ -17,10 +18,11 @@ const studioAudio = (() => {
     }
     if (context.state !== 'running') await context.resume();
   }
-  function voice(source, time, length, level, attack, filter) {
+  function voice(source, time, length, level, attack, filter, sustain = false) {
     const gain = context.createGain();
     gain.gain.setValueAtTime(.0001, time);
     gain.gain.exponentialRampToValueAtTime(Math.max(.0001, level), time + attack);
+    if (sustain) gain.gain.setValueAtTime(level, time + Math.max(attack, length - .09));
     gain.gain.exponentialRampToValueAtTime(.0001, time + length);
     if (filter) source.connect(filter).connect(gain);
     else source.connect(gain);
@@ -67,6 +69,13 @@ const studioAudio = (() => {
     }
   }
   function keys(midi, time, length) {
+    const root = [...pianoBuffers.keys()].sort((a,b) => Math.abs(a-midi) - Math.abs(b-midi))[0];
+    if (root !== undefined) {
+      const source = context.createBufferSource();
+      source.buffer = pianoBuffers.get(root);
+      source.playbackRate.value = 2 ** ((midi - root) / 12);
+      return voice(source, time, length, .56, .005, undefined, true);
+    }
     const frequency = 440 * 2 ** ((midi - 69) / 12);
     const base = tone(frequency, time, length, .32);
     const harmonic = tone(frequency * 2, time, Math.min(.34, length), .10, 'triangle');
@@ -74,6 +83,14 @@ const studioAudio = (() => {
   }
   return {
     start, drum, keys,
+    preparePiano() {
+      piano ??= Promise.all(Object.entries(pianoSamples).map(async ([note, encoded]) => {
+        const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+        const buffer = await context.decodeAudioData(bytes.buffer);
+        pianoBuffers.set(Number(note), buffer);
+      }));
+      return piano;
+    },
     now: () => context.currentTime,
     stop: () => { for (const end of active) end(); },
     volume(value) { volume = value; if (context) output.gain.setTargetAtTime(volume * .48, context.currentTime, .02); },

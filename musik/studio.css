@@ -16,6 +16,7 @@
 #steps thead th { text-align: center; }
 #steps button { min-width: 44px; padding: .35rem; }
 #steps .beat-start { border-left: 2px solid #aa92df; }
+#steps .bar-start { border-left: 3px solid #f3bf80; }
 #steps .step[aria-pressed="true"] { background: #23685f; color: white; }
 #steps .playing { outline: 2px solid #ffbf78; outline-offset: -2px; }
 #piano { position: relative; display: flex; width: max-content; }
