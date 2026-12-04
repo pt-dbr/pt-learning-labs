@@ -24,12 +24,12 @@
 #piano .black-key { position: absolute; z-index: 1; width: 30px; height: 81px; background: #23242f; color: white; }
 #piano .sounding, #piano .marked { background: #88dbd0; color: #162028; }
 #score { min-width: max-content; background: #f5f0e9; color: #172028; border-radius: .4rem; overflow: hidden; }
-#score svg { display: block; min-width: 100%; }
+#score svg { display: block; max-width: none; }
 #score [role="button"] { cursor: pointer; }
 #score .hit { fill: transparent; }
 #score [aria-pressed="true"] .hit, #score [role="button"]:focus-visible .hit { fill: #b7e9e2; }
-#lengths { --quarter-width: 120px; display: flex; align-items: flex-start; width: max-content; min-width: 100%; min-height: 76px; padding-block: 4px 16px; }
-#lengths:has(.duration-block) { background: repeating-linear-gradient(to right,#84969d 0 1px,transparent 1px var(--quarter-width)); }
+#lengths { display: flex; align-items: flex-start; width: max-content; min-width: 100%; min-height: 76px; padding: 4px 0 16px var(--score-inset); }
+#lengths:has(.duration-block) { background: repeating-linear-gradient(to right,#84969d 0 1px,transparent 1px var(--quarter-width)) var(--score-inset) 0 / calc(100% - var(--score-inset)) 100% no-repeat; }
 .duration-block { position: relative; flex: 0 0 calc(var(--quarter-width) * var(--duration)); height: 54px; }
 .duration-block::before { content: ""; position: absolute; inset: 3px 1px; border: 1px solid #7cc5b9; border-radius: .35rem; background: #275b54; }
 .duration-block.is-rest::before { border-style: dashed; background: #29313a; border-color: #b4a1dd; }

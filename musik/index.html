@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
-  <link rel="stylesheet" href="studio.css?v=3">
+  <link rel="stylesheet" href="studio.css?v=4">
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
-  <script defer src="studio.js?v=3"></script>
+  <script defer src="studio.js?v=4"></script>
 </head>
 <body>
   <header class="site-header">
@@ -59,11 +59,13 @@
         <button id="note-play" type="button">Tonfolge abspielen</button>
         <button id="note-stop" type="button">Stopp</button>
       </div>
-      <p>Wähle eine Note oder Pause im System, um sie zu bearbeiten.</p>
-      <div class="scroller"><div id="score"></div></div>
       <h3>Tonlängen</h3>
       <p id="length-hint">Ziehe den rechten Rand eines Balkens. Ein Rasterabschnitt entspricht einer Viertelnote. Pausen sind gestrichelt.</p>
-      <div class="scroller"><div id="lengths" aria-label="Tonlängen auf der Zeitleiste"></div></div>
+      <div class="scroller" id="note-timeline">
+        <div id="lengths" aria-label="Tonlängen auf der Zeitleiste"></div>
+        <div id="score"></div>
+      </div>
+      <p>Wähle eine Note oder Pause im Notensystem, um sie zu bearbeiten.</p>
       <div class="controls" id="edit-note" hidden>
         <button id="lower" type="button">Halbton tiefer</button><button id="raise" type="button">Halbton höher</button>
         <button id="earlier" type="button">Nach links</button><button id="later" type="button">Nach rechts</button>

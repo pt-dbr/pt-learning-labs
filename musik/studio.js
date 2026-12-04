@@ -9,6 +9,7 @@ const accidental = {1:'♯', 3:'♯', 6:'♯', 8:'♯', 10:'♭'};
 const durationNames = {4:'Ganze', 2:'Halbe', 1:'Viertel', '.5':'Achtel', '.25':'Sechzehntel'};
 const durations = [4,2,1,.5,.25];
 const quarterWidth = 120;
+const scoreInset = 52;
 const durationText = (duration, rest) => durationNames[String(duration).replace(/^0/, '')] + (rest ? ' Pause' : ' Note');
 const durationFraction = {4:'1', 2:'½', 1:'¼', '.5':'⅛', '.25':'¹⁄₁₆'};
 const storageKey = 'pt-learning-labs:musik:1';
@@ -27,7 +28,9 @@ const barLength = () => project.meter * project.division / (project.meter === 6 
 const stepCount = () => project.bars * barLength();
 const slot = column => Math.floor(column / barLength()) * barSlots + column % barLength();
 const stepsPerBeat = () => project.meter === 6 ? project.division * 1.5 : project.division;
-const noteName = midi => pitchNames[midi % 12] + (Math.floor(midi / 12) - 1);
+const noteName = midi => pitchNames[midi % 12].toLowerCase() + '′'.repeat(Math.floor(midi / 12) - 4);
+$('note-timeline').style.setProperty('--score-inset',scoreInset + 'px');
+$('note-timeline').style.setProperty('--quarter-width',quarterWidth + 'px');
 
 function stop() {
   generation++;
@@ -160,8 +163,7 @@ function addNote(pitch) {
   if (project.notes.length >= 32) { $('note-status').textContent = 'Die Tonfolge hat bereits 32 Zeichen.'; return; }
   project.notes.push({pitch, duration:Number($('duration').value)});
   choose(project.notes.length - 1);
-  $('score').parentElement.scrollLeft = $('score').scrollWidth;
-  $('lengths').parentElement.scrollLeft = $('lengths').scrollWidth;
+  $('note-timeline').scrollLeft = $('note-timeline').scrollWidth;
 }
 async function playKey(key, token) {
   if (heldKeys.has(token)) return;
@@ -231,11 +233,16 @@ function noteSymbol(note, x, sign) {
   return mark;
 }
 function renderScore() {
-  const width = Math.max(510, project.notes.length * 52 + 78);
+  const total = project.notes.reduce((beats,note) => beats + note.duration, 0);
+  const width = Math.max(510, scoreInset + total * quarterWidth + 24);
   const lines = [54,66,78,90,102].map(y => '<path d="M12 '+y+'H'+(width-12)+'"/>').join('');
   const altered = new Set();
+  let start = scoreInset;
   const events = project.notes.map((note, index) => {
-    const x = 70 + index * 52;
+    const span = note.duration * quarterWidth;
+    const x = start + span / 2;
+    const left = start;
+    start += span;
     let sign;
     if (note.pitch !== null) {
       const position = Math.floor(note.pitch / 12) * 7 + pitchSteps[note.pitch % 12];
@@ -244,7 +251,7 @@ function renderScore() {
       else if (altered.delete(position)) sign = '♮';
     }
     const label = (note.pitch === null ? 'Pause' : noteName(note.pitch)) + ', ' + durationNames[String(note.duration).replace(/^0/, '')];
-    return '<g role="button" tabindex="0" data-note="'+index+'" aria-label="'+label+'" aria-pressed="'+(index === selected)+'"><rect class="hit" x="'+(x-26)+'" y="12" width="52" height="110"/>'+noteSymbol(note,x,sign)+'</g>';
+    return '<g role="button" tabindex="0" data-note="'+index+'" aria-label="'+label+'" aria-pressed="'+(index === selected)+'"><rect class="hit" x="'+left+'" y="12" width="'+span+'" height="110"/>'+noteSymbol(note,x,sign)+'</g>';
   }).join('');
   $('score').innerHTML = '<svg width="'+width+'" height="136" aria-label="Notensystem im Violinschlüssel"><g stroke="currentColor">'+lines+
     '</g><text x="15" y="100" font-size="55">𝄞</text><g stroke="currentColor" stroke-width="1.25">'+events+'</g></svg>';
