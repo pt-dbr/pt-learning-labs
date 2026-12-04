@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
   <link rel="stylesheet" href="studio.css?v=7">
+  <link rel="stylesheet" href="grundlagen.css">
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
   <script defer src="studio.js?v=8"></script>
+  <script defer src="grundlagen.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -30,6 +32,7 @@
     <h1>Die Klangwerkstatt</h1>
     <div class="controls" aria-label="Studio wechseln">
       <button type="button" data-studio="beat" aria-controls="beat" aria-pressed="true">Beat Studio</button>
+      <button type="button" data-studio="basics" aria-controls="basics" aria-pressed="false">Notengrundlagen · Klasse 5–6</button>
       <button type="button" data-studio="notes" aria-controls="notes" aria-pressed="false">Klaviatur &amp; Notenwerkstatt</button>
       <label>Gesamtlautstärke <input id="volume" type="range" min="0" max="100" value="35"></label>
     </div>
@@ -47,6 +50,65 @@
       </div>
       <div class="scroller"><table id="steps" aria-label="Rhythmusraster"></table></div>
       <details><summary>Forscherauftrag · Tempo</summary><p>Lade das Beispiel und höre es bei 80 BPM und bei 140 BPM.</p><p>Beschreibe, wie sich die Wirkung verändert.</p><p>Wechsle zu 3/4 und baue einen Rhythmus, bei dem du immer bis drei zählen kannst.</p></details>
+    </section>
+    <section class="panel" id="basics" hidden>
+      <h2>Notengrundlagen · Klasse 5–6</h2>
+      <nav class="controls" aria-label="Notengrundlagen"><a class="button" href="#notenlernen">Notennamen &amp; Vorzeichen</a><a class="button" href="#werte-lernen">Notenwerte</a><a class="button" href="#schluessel-malen">Violinschlüssel zeichnen</a></nav>
+      <section id="notenlernen" class="music-lesson">
+        <h3>Notennamen und Vorzeichen</h3>
+        <p>Im Violinschlüssel liegt g′ auf der zweiten Linie von unten. Tippe auf die Notennamen und beobachte, wie der Tonkopf von c′ bis c′′ aufwärts wandert.</p>
+        <div id="basic-notes" class="controls" aria-label="Notennamen"></div>
+        <div class="basic-demo">
+          <div id="basic-staff"></div>
+          <div>
+            <div class="controls" id="basic-signs" aria-label="Vorzeichen">
+              <button type="button" data-sign="0" aria-pressed="true">Ohne Vorzeichen</button>
+              <button type="button" data-sign="1" aria-pressed="false">♯ Kreuz</button>
+              <button type="button" data-sign="-1" aria-pressed="false">♭ Be</button>
+              <button type="button" id="basic-hear">Ton anhören</button>
+            </div>
+            <p id="basic-pitch" class="basic-result" aria-live="polite"></p>
+            <p>Ein Kreuz erhöht den Ton um einen Halbton.</p>
+            <p>Ein Be erniedrigt den Ton um einen Halbton. Aus h′ wird b′.</p>
+          </div>
+        </div>
+        <details><summary>Übung · Welche Note siehst du?</summary>
+          <label><input id="quiz-signs" type="checkbox"> Auch mit Kreuz und Be üben</label>
+          <div id="pitch-quiz-staff"></div>
+          <div id="pitch-answers" class="controls"></div>
+          <p id="pitch-feedback" class="basic-result" role="status"></p>
+          <button type="button" id="pitch-next">Neue Note</button>
+        </details>
+      </section>
+      <section id="werte-lernen" class="music-lesson">
+        <h3>Notenwerte</h3>
+        <p>Vergleiche, wie viel Platz jede Note bei gleichbleibendem Tempo braucht. Ein Rasterabschnitt ist ein Viertelschlag.</p>
+        <div class="values-scroll"><table class="basic-values"><thead><tr><th scope="col">Zeichen</th><th scope="col">Name</th><th scope="col">Viertelschläge</th><th scope="col">Tonlänge</th></tr></thead><tbody id="basic-values"></tbody></table></div>
+        <details><summary>Übung · Fülle einen 4/4-Takt</summary>
+          <p>Setze Noten ein, bis alle vier Viertelschläge gefüllt sind.</p>
+          <div class="takt-meter" id="takt-meter" role="meter" aria-label="Gefüllte Viertelschläge" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span></span></div>
+          <p id="takt-feedback" class="basic-result" role="status">0 von 4 Schlägen gefüllt.</p>
+          <div id="takt-values" class="controls"></div>
+          <div class="controls"><button type="button" id="takt-back">Letzte Note entfernen</button><button type="button" id="takt-clear">Neuer Takt</button></div>
+        </details>
+      </section>
+      <section id="schluessel-malen" class="music-lesson">
+        <h3>Violinschlüssel zeichnen</h3>
+        <p>Der Violinschlüssel heißt auch G-Schlüssel. Seine innere Schleife liegt um die G-Linie.</p>
+        <h4>1. Folge dem Punkt</h4>
+        <p>Setze den Finger auf den Punkt und folge ihm. Wenn du ihn verlierst, wartet er auf dich. Mit „Vormachen“ kannst du den Weg zuerst ansehen.</p>
+        <div id="guided-clef" class="clef-board"></div>
+        <div class="controls"><button type="button" id="clef-demo">Vormachen</button><button type="button" id="clef-reset">Von vorn</button></div>
+        <p id="guided-feedback" class="basic-result" role="status">Beginne auf dem farbigen Punkt.</p>
+        <h4>2. Zeichne frei und vergleiche</h4>
+        <p>Schau dir links die Vorlage an und zeichne rechts deinen eigenen Violinschlüssel mit dem Finger. Beide Felder haben dieselben Notenlinien.</p>
+        <div class="clef-pair">
+          <div><h5>Vorlage</h5><div id="reference-clef" class="clef-board"></div></div>
+          <div><h5>Dein Violinschlüssel</h5><div id="free-clef" class="clef-board"></div></div>
+        </div>
+        <div class="controls"><button type="button" id="clef-compare">Vergleichen</button><button type="button" id="clef-clear">Zeichnung löschen</button></div>
+        <p id="free-feedback" class="basic-result" role="status">Zeichne zuerst im rechten Feld.</p>
+      </section>
     </section>
     <section class="panel" id="notes" hidden>
       <h2>Klaviatur &amp; Notenwerkstatt</h2>

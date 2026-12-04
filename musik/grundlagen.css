@@ -1,0 +1,35 @@
+.music-lesson { border-top: 1px solid #536470; margin-top: 1.3rem; padding-top: 1rem; scroll-margin-top: 1rem; }
+.music-lesson h3, .music-lesson h4 { margin: .65rem 0 .35rem; }
+.music-lesson details { padding: .8rem; border: 1px solid #536470; border-radius: .55rem; }
+.basic-demo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: .9rem; }
+.basic-result { min-height: 1.5em; color: #abe9dd; }
+.music-lesson .basic-staff, .clef-board svg {
+  display: block; width: 100%; height: auto; fill: none; stroke: none;
+  background: #f7f3e9; color: #172028; border-radius: .45rem;
+}
+.music-lesson .basic-staff { max-width: 22rem; }
+.basic-staff text { fill: currentColor; }
+.staff-lines { stroke: #71818b; stroke-width: 1; }
+.staff-lines .g-line { stroke: #747055; stroke-width: 1.8; }
+.ledger, .small-clef { fill: none; stroke: currentColor; stroke-width: 2; }
+.small-clef { stroke-width: 4.5; }
+.note-head { fill: currentColor; }
+.values-scroll { overflow-x: auto; }
+.basic-values { border-collapse: collapse; width: 100%; min-width: 23rem; }
+.basic-values th, .basic-values td { padding: .3rem .55rem; text-align: left; border-bottom: 1px solid #536470; }
+.music-lesson .value-symbol { display: block; width: 3.2rem; height: 2.8rem; fill: currentColor; stroke: currentColor; stroke-width: 2; }
+.value-symbol path, .value-symbol .open-head { fill: none; }
+.takt-meter { width: 100%; max-width: 25rem; height: 1.3rem; border: 1px solid #9db4b6; background: #18272b; border-radius: .25rem; overflow: hidden; position: relative; }
+.takt-meter span { display: block; height: 100%; width: 0; background: #67b9ac; }
+.takt-meter::after { position: absolute; inset: 0; content: ""; background: repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#151c22 calc(25% - 1px) 25%); pointer-events: none; }
+.clef-pair { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: .8rem; max-width: 52rem; }
+.clef-pair h5 { margin: .3rem 0; font-size: 1rem; }
+.clef-board { max-width: 26rem; }
+#guided-clef, #free-clef { touch-action: none; user-select: none; cursor: crosshair; }
+.clef-guide, .clef-original, .clef-ink, .clef-overlay { stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.clef-guide { stroke: #a4afb1; stroke-dasharray: 4 5; }
+.clef-original { stroke: #172028; }
+.clef-ink { stroke: #246758; }
+.clef-overlay { stroke: #8c357e; stroke-dasharray: 6 5; }
+.clef-dot { fill: #f5ad55; stroke: #5b350e; stroke-width: 1.5; }
+@media (max-width: 42rem) { .basic-demo { grid-template-columns: 1fr; } }
