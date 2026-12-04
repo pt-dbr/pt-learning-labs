@@ -15,6 +15,15 @@ const barsPerLine = 4;
 const beatsPerLine = beatsPerBar * barsPerLine;
 const maxLines = 16;
 const maxNotes = beatsPerLine * maxLines * 4;
+const noteTempos = [
+  [50,'Largo','sehr langsam und breit'],
+  [66,'Adagio','langsam und ruhig'],
+  [88,'Andante','im Gehtempo'],
+  [112,'Moderato','mäßig bewegt'],
+  [132,'Allegro','schnell und lebhaft'],
+  [164,'Vivace','sehr lebhaft'],
+  [184,'Presto','sehr schnell'],
+];
 const durationText = (duration, rest) => durationNames[String(duration).replace(/^0/, '')] + (rest ? ' Pause' : ' Note');
 const durationFraction = {4:'1', 2:'½', 1:'¼', '.5':'⅛', '.25':'¹⁄₁₆'};
 const storageKey = 'pt-learning-labs:musik:1';
@@ -22,7 +31,7 @@ const maxBars = 4;
 const barSlots = 16;
 const emptySteps = () => tracks.map(() => Array(maxBars * barSlots).fill(false));
 let project = {
-  version: 2, tempo: 100, meter: 4, division: 4, bars: 1, noteLines: 1, click: false,
+  version: 2, tempo: 100, noteTempo: 88, meter: 4, division: 4, bars: 1, noteLines: 1, click: false,
   steps: emptySteps(), levels: tracks.map(() => 75), muted: tracks.map(() => false), notes: [],
 };
 let selected = -1;
@@ -312,6 +321,10 @@ function renderScore() {
     row.className = 'score-line';
     const title = document.createElement('h4');
     title.textContent = 'Takte ' + (index * barsPerLine + 1) + '–' + ((index + 1) * barsPerLine);
+    if (index === 0) {
+      const preset = noteTempos.find(([bpm]) => bpm === project.noteTempo);
+      title.textContent += ' · ' + (preset ? preset[1] + ' · ' : '') + '♩ = ' + project.noteTempo;
+    }
     const scroller = document.createElement('div');
     scroller.className = 'scroller';
     const lengths = document.createElement('div');
@@ -438,7 +451,7 @@ async function playNotes() {
   if (!await enablePiano() || generation !== current) return;
   let time = studioAudio.now() + .05;
   for (const {pitch,duration} of project.notes) {
-    const length = duration * 60 / project.tempo;
+    const length = duration * 60 / project.noteTempo;
     if (pitch !== null) studioAudio.keys(pitch, time, length * .92);
     time += length;
   }
@@ -451,6 +464,7 @@ function validProject(data) {
   const legacy = data?.version === 1;
   if ((!legacy && data?.version !== 2) || !validNumber(data.tempo, 45, 200) || ![3,4,6].includes(data.meter) ||
       ![2,4].includes(data.division) || !boolean(data.click) ||
+      (data.noteTempo !== undefined && !validNumber(data.noteTempo, 40, 200)) ||
       (!legacy && !validNumber(data.bars, 1, maxBars)) ||
       !rows(data.steps, row => Array.isArray(row) && row.length === (legacy ? barSlots : maxBars * barSlots) && row.every(boolean)) ||
       !rows(data.levels, level => validNumber(level,0,100)) || !rows(data.muted, boolean) ||
@@ -462,8 +476,9 @@ function validProject(data) {
   const required = Math.max(1, Math.ceil(totalBeats(data.notes) / beatsPerLine));
   if (required > maxLines) throw new Error('Das Stück ist zu lang');
   const noteLines = Math.max(required, data.noteLines ?? 1);
-  if (!legacy) return {...data, noteLines};
-  return {...data, version: 2, bars: 1, noteLines,
+  const noteTempo = data.noteTempo ?? data.tempo;
+  if (!legacy) return {...data, noteLines, noteTempo};
+  return {...data, version: 2, bars: 1, noteLines, noteTempo,
     steps: data.steps.map(row => [...row, ...Array((maxBars - 1) * barSlots).fill(false)])};
 }
 function loadProject(raw) {
@@ -472,6 +487,7 @@ function loadProject(raw) {
   project = next;
   for (const id of ['tempo','meter','division','bars']) $(id).value = project[id];
   $('click').checked = project.click;
+  syncNoteTempo();
   renderBeat();
   choose(-1);
   $('project-status').textContent = 'Projekt geladen.';
@@ -499,6 +515,26 @@ $('tempo').onchange = () => {
   project.tempo = Math.round(Math.min(200, Math.max(45, parsed || 100)));
   $('tempo').value = project.tempo;
 };
+function syncNoteTempo() {
+  $('note-tempo').value = project.noteTempo;
+  $('note-tempo-preset').value = noteTempos.some(([bpm]) => bpm === project.noteTempo) ? String(project.noteTempo) : '';
+}
+$('note-tempo-preset').replaceChildren(
+  ...noteTempos.map(([bpm,name,meaning]) => new Option(name + ' · ' + meaning + ' (' + bpm + ' BPM)', bpm)),
+  new Option('Eigenes Tempo', ''),
+);
+$('note-tempo-preset').onchange = () => {
+  if (!$('note-tempo-preset').value) { $('note-tempo').focus(); return; }
+  project.noteTempo = Number($('note-tempo-preset').value);
+  syncNoteTempo();
+  renderScore();
+};
+$('note-tempo').onchange = () => {
+  project.noteTempo = Math.round(Math.max(40, Math.min(200, $('note-tempo').valueAsNumber || project.noteTempo)));
+  syncNoteTempo();
+  renderScore();
+};
+syncNoteTempo();
 $('click').onchange = () => { project.click = $('click').checked; };
 $('volume').oninput = () => studioAudio.volume(Number($('volume').value) / 100);
 $('example').onclick = () => {

@@ -12,7 +12,7 @@
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
-  <script defer src="studio.js?v=6"></script>
+  <script defer src="studio.js?v=7"></script>
 </head>
 <body>
   <header class="site-header">
@@ -56,9 +56,12 @@
         <label><input id="capture" type="checkbox" checked> Töne übernehmen</label>
         <label>Notenwert <select id="duration"><option value="4">Ganze</option><option value="2">Halbe</option><option value="1" selected>Viertel</option><option value=".5">Achtel</option><option value=".25">Sechzehntel</option></select></label>
         <button id="rest" type="button">Pause setzen</button>
+        <label>Spieltempo <select id="note-tempo-preset" aria-describedby="tempo-hint"></select></label>
+        <label>Viertel pro Minute <input id="note-tempo" type="number" min="40" max="200" value="88" aria-describedby="tempo-hint"></label>
         <button id="note-play" type="button">Tonfolge abspielen</button>
         <button id="note-stop" type="button">Stopp</button>
       </div>
+      <p id="tempo-hint">BPM gibt an, wie viele Viertelschläge in eine Minute passen. Die BPM-Werte der Tempobegriffe sind Beispiele.</p>
       <h3>Tonlängen</h3>
       <p id="length-hint">Jede Zeile fasst vier Takte im 4/4-Takt. Ziehe am rechten Rand eines Balkens, um die Dauer zu ändern.</p>
       <div class="controls"><button id="add-line" type="button">Weitere 4 Takte</button><button id="print-score" type="button">Noten drucken</button><span id="score-size"></span></div>
