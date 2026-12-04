@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
-  <link rel="stylesheet" href="studio.css?v=4">
+  <link rel="stylesheet" href="studio.css?v=5">
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
-  <script defer src="studio.js?v=4"></script>
+  <script defer src="studio.js?v=5"></script>
 </head>
 <body>
   <header class="site-header">
@@ -60,11 +60,9 @@
         <button id="note-stop" type="button">Stopp</button>
       </div>
       <h3>Tonlängen</h3>
-      <p id="length-hint">Ziehe den rechten Rand eines Balkens. Ein Rasterabschnitt entspricht einer Viertelnote. Pausen sind gestrichelt.</p>
-      <div class="scroller" id="note-timeline">
-        <div id="lengths" aria-label="Tonlängen auf der Zeitleiste"></div>
-        <div id="score"></div>
-      </div>
+      <p id="length-hint">Jede Zeile fasst vier Takte im 4/4-Takt. Ziehe am rechten Rand eines Balkens, um die Dauer zu ändern.</p>
+      <div class="controls"><button id="add-line" type="button">Weitere 4 Takte</button><button id="print-score" type="button">Noten drucken</button><span id="score-size"></span></div>
+      <div id="note-timeline" aria-label="Partitur"></div>
       <p>Wähle eine Note oder Pause im Notensystem, um sie zu bearbeiten.</p>
       <div class="controls" id="edit-note" hidden>
         <button id="lower" type="button">Halbton tiefer</button><button id="raise" type="button">Halbton höher</button>

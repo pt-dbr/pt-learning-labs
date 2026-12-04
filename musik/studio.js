@@ -8,8 +8,13 @@ const pitchSteps = [0,0,1,1,2,3,3,4,4,5,6,6];
 const accidental = {1:'♯', 3:'♯', 6:'♯', 8:'♯', 10:'♭'};
 const durationNames = {4:'Ganze', 2:'Halbe', 1:'Viertel', '.5':'Achtel', '.25':'Sechzehntel'};
 const durations = [4,2,1,.5,.25];
-const quarterWidth = 120;
+const quarterWidth = 64;
 const scoreInset = 52;
+const beatsPerBar = 4;
+const barsPerLine = 4;
+const beatsPerLine = beatsPerBar * barsPerLine;
+const maxLines = 16;
+const maxNotes = beatsPerLine * maxLines * 4;
 const durationText = (duration, rest) => durationNames[String(duration).replace(/^0/, '')] + (rest ? ' Pause' : ' Note');
 const durationFraction = {4:'1', 2:'½', 1:'¼', '.5':'⅛', '.25':'¹⁄₁₆'};
 const storageKey = 'pt-learning-labs:musik:1';
@@ -17,7 +22,7 @@ const maxBars = 4;
 const barSlots = 16;
 const emptySteps = () => tracks.map(() => Array(maxBars * barSlots).fill(false));
 let project = {
-  version: 2, tempo: 100, meter: 4, division: 4, bars: 1, click: false,
+  version: 2, tempo: 100, meter: 4, division: 4, bars: 1, noteLines: 1, click: false,
   steps: emptySteps(), levels: tracks.map(() => 75), muted: tracks.map(() => false), notes: [],
 };
 let selected = -1;
@@ -29,6 +34,7 @@ const stepCount = () => project.bars * barLength();
 const slot = column => Math.floor(column / barLength()) * barSlots + column % barLength();
 const stepsPerBeat = () => project.meter === 6 ? project.division * 1.5 : project.division;
 const noteName = midi => pitchNames[midi % 12].toLowerCase() + '′'.repeat(Math.floor(midi / 12) - 4);
+const totalBeats = notes => notes.reduce((beats,note) => beats + note.duration, 0);
 $('note-timeline').style.setProperty('--score-inset',scoreInset + 'px');
 $('note-timeline').style.setProperty('--quarter-width',quarterWidth + 'px');
 
@@ -160,10 +166,17 @@ async function playBeat() {
 }
 
 function addNote(pitch) {
-  if (project.notes.length >= 32) { $('note-status').textContent = 'Die Tonfolge hat bereits 32 Zeichen.'; return; }
-  project.notes.push({pitch, duration:Number($('duration').value)});
+  const duration = Number($('duration').value);
+  if (!fits(duration)) return;
+  project.notes.push({pitch, duration});
   choose(project.notes.length - 1);
-  $('note-timeline').scrollLeft = $('note-timeline').scrollWidth;
+  const handle = $('note-timeline').querySelector('[data-length-handle="'+selected+'"]');
+  handle?.closest('.scroller').scrollTo({left:Math.max(0, handle.offsetLeft + handle.parentElement.offsetLeft - 320)});
+}
+function fits(extra) {
+  if (totalBeats(project.notes) + extra <= project.noteLines * beatsPerLine) return true;
+  $('note-status').textContent = project.noteLines < maxLines ? 'Die Zeilen sind voll. Öffne mit „Weitere 4 Takte“ eine neue Zeile.' : 'Das Stück nutzt bereits alle 64 Takte.';
+  return false;
 }
 async function playKey(key, token) {
   if (heldKeys.has(token)) return;
@@ -232,29 +245,88 @@ function noteSymbol(note, x, sign) {
   }
   return mark;
 }
-function renderScore() {
-  const total = project.notes.reduce((beats,note) => beats + note.duration, 0);
-  const width = Math.max(510, scoreInset + total * quarterWidth + 24);
-  const lines = [54,66,78,90,102].map(y => '<path d="M12 '+y+'H'+(width-12)+'"/>').join('');
-  const altered = new Set();
-  let start = scoreInset;
-  const events = project.notes.map((note, index) => {
-    const span = note.duration * quarterWidth;
-    const x = start + span / 2;
-    const left = start;
-    start += span;
-    let sign;
-    if (note.pitch !== null) {
-      const position = Math.floor(note.pitch / 12) * 7 + pitchSteps[note.pitch % 12];
-      sign = accidental[note.pitch % 12];
-      if (sign) altered.add(position);
-      else if (altered.delete(position)) sign = '♮';
+function partitionNotes() {
+  const rows = Array.from({length:project.noteLines}, () => []);
+  let time = 0;
+  project.notes.forEach((note,index) => {
+    let remaining = note.duration;
+    while (remaining > 0) {
+      const position = time % beatsPerLine;
+      const duration = Math.min(remaining, beatsPerLine - position);
+      rows[Math.floor(time / beatsPerLine)].push({note,index,position,duration,last:duration === remaining});
+      time += duration;
+      remaining -= duration;
     }
-    const label = (note.pitch === null ? 'Pause' : noteName(note.pitch)) + ', ' + durationNames[String(note.duration).replace(/^0/, '')];
-    return '<g role="button" tabindex="0" data-note="'+index+'" aria-label="'+label+'" aria-pressed="'+(index === selected)+'"><rect class="hit" x="'+left+'" y="12" width="'+span+'" height="110"/>'+noteSymbol(note,x,sign)+'</g>';
+  });
+  return rows;
+}
+function scoreMarkup(segments, lineIndex) {
+  const width = scoreInset + beatsPerLine * quarterWidth;
+  const lines = [54,66,78,90,102].map(y => '<path d="M12 '+y+'H'+width+'"/>').join('');
+  const barLines = Array.from({length:barsPerLine}, (_,index) => {
+    const x = scoreInset + (index + 1) * beatsPerBar * quarterWidth;
+    return '<path d="M'+x+' 54v48"/>';
   }).join('');
-  $('score').innerHTML = '<svg width="'+width+'" height="136" aria-label="Notensystem im Violinschlüssel"><g stroke="currentColor">'+lines+
-    '</g><text x="15" y="100" font-size="55">𝄞</text><g stroke="currentColor" stroke-width="1.25">'+events+'</g></svg>';
+  const altered = new Set();
+  let bar = -1;
+  const events = segments.map(({note,index,position,duration,last}) => {
+    let remaining = duration;
+    let beat = position;
+    let symbol = '';
+    let previousX = position === 0 && duration < note.duration ? scoreInset : undefined;
+    while (remaining > 0) {
+      const currentBar = Math.floor(beat / beatsPerBar);
+      if (currentBar !== bar) { altered.clear(); bar = currentBar; }
+      const chunk = durations.find(value => value <= Math.min(remaining, beatsPerBar - beat % beatsPerBar));
+      const left = scoreInset + beat * quarterWidth;
+      const x = left + chunk * quarterWidth / 2;
+      let sign;
+      if (note.pitch !== null) {
+        const pitchPosition = Math.floor(note.pitch / 12) * 7 + pitchSteps[note.pitch % 12];
+        const diatonic = pitchPosition - 35;
+        const y = 122 - diatonic * 6;
+        sign = accidental[note.pitch % 12];
+        if (sign) altered.add(pitchPosition);
+        else if (altered.delete(pitchPosition)) sign = '♮';
+        const tie = (from,to) => '<path fill="none" d="M'+from+' '+y+'Q'+((from+to)/2)+' '+(y+9)+' '+to+' '+y+'"/>';
+        if (previousX !== undefined) symbol += tie(previousX,x);
+        if (!last && remaining === chunk) symbol += tie(x,width);
+        previousX = x;
+      }
+      symbol += noteSymbol({...note,duration:chunk},x,sign);
+      remaining -= chunk;
+      beat += chunk;
+    }
+    const label = (note.pitch === null ? 'Pause' : noteName(note.pitch)) + ', ' + durationText(note.duration,note.pitch === null);
+    return '<g role="button" tabindex="0" data-note="'+index+'" aria-label="'+label+'" aria-pressed="'+(index === selected)+'"><rect class="hit" x="'+(scoreInset + position * quarterWidth)+'" y="12" width="'+(duration * quarterWidth)+'" height="118"/>'+symbol+'</g>';
+  }).join('');
+  const timeSignature = lineIndex === 0 ? '<text x="37" y="75">4</text><text x="37" y="97">4</text>' : '';
+  return '<svg viewBox="0 0 '+width+' 138" width="'+width+'" height="138" aria-label="Notensystem im Violinschlüssel"><g stroke="currentColor">'+lines+barLines+
+    '</g><text x="12" y="100" font-size="50">𝄞</text>'+timeSignature+'<g stroke="currentColor" stroke-width="1.25">'+events+'</g></svg>';
+}
+function renderScore() {
+  const timeline = $('note-timeline');
+  const scrollByLine = [...timeline.querySelectorAll('.scroller')].map(line => line.scrollLeft);
+  timeline.replaceChildren(...partitionNotes().map((segments,index) => {
+    const row = document.createElement('section');
+    row.className = 'score-line';
+    const title = document.createElement('h4');
+    title.textContent = 'Takte ' + (index * barsPerLine + 1) + '–' + ((index + 1) * barsPerLine);
+    const scroller = document.createElement('div');
+    scroller.className = 'scroller';
+    const lengths = document.createElement('div');
+    lengths.className = 'note-lengths';
+    const score = document.createElement('div');
+    score.className = 'note-score';
+    score.innerHTML = scoreMarkup(segments,index);
+    scroller.append(lengths,score);
+    row.append(title,scroller);
+    renderLengths(lengths,segments,scroller);
+    return row;
+  }));
+  timeline.querySelectorAll('.scroller').forEach((line,index) => { line.scrollLeft = scrollByLine[index] ?? 0; });
+  $('add-line').disabled = project.noteLines >= maxLines;
+  $('score-size').textContent = (project.noteLines * barsPerLine) + ' Takte verfügbar';
   const note = project.notes[selected];
   $('edit-note').hidden = !note;
   $('lower').disabled = $('raise').disabled = !note || note.pitch === null;
@@ -262,15 +334,9 @@ function renderScore() {
   $('later').disabled = selected >= project.notes.length - 1;
   for (const key of $('piano').children) key.classList.toggle('marked', Number(key.dataset.pitch) === note?.pitch);
   $('note-status').textContent = note ? 'Ausgewählt: ' + (note.pitch === null ? 'Pause' : noteName(note.pitch)) : '';
-  renderLengths();
 }
-function renderLengths() {
-  const timeline = $('lengths');
-  if (!project.notes.length) {
-    timeline.textContent = 'Spiele mit „Töne übernehmen“ einen Ton oder setze eine Pause.';
-    return;
-  }
-  timeline.replaceChildren(...project.notes.map((note, index) => {
+function renderLengths(timeline, segments, scroller) {
+  timeline.replaceChildren(...segments.map(({note,index,duration:segmentDuration,last}) => {
     const block = document.createElement('div');
     const label = document.createElement('span');
     const name = note.pitch === null ? 'Pause' : noteName(note.pitch);
@@ -286,30 +352,34 @@ function renderLengths() {
     block.className = 'duration-block';
     block.classList.toggle('is-rest', note.pitch === null);
     block.classList.toggle('is-selected', index === selected);
-    block.append(label, handle);
+    block.append(label);
+    if (last) block.append(handle);
     function preview(duration) {
-      block.style.setProperty('--duration',duration);
-      block.toggleAttribute('data-short', duration <= .5);
-      label.textContent = duration <= .5 ? durationFraction[String(duration).replace(/^0/, '')] : name + ' · ' + durationFraction[duration];
+      const visibleDuration = Math.max(.25, segmentDuration + duration - note.duration);
+      block.style.setProperty('--duration',visibleDuration);
+      block.toggleAttribute('data-short', visibleDuration <= .5);
+      const fraction = durationFraction[String(duration).replace(/^0/, '')];
+      label.textContent = visibleDuration <= .5 ? fraction : name + ' · ' + fraction;
       handle.setAttribute('aria-label', (index + 1) + '. Zeichen, ' + name + ': Dauer');
       handle.setAttribute('aria-valuenow', 5 - durations.indexOf(duration));
       handle.setAttribute('aria-valuetext', durationText(duration, note.pitch === null));
       block.title = name + ' · ' + durationText(duration, note.pitch === null);
     }
     function commit(duration) {
+      if (!fits(duration - note.duration)) { preview(note.duration); return; }
       note.duration = duration;
       choose(index);
-      timeline.querySelector('[data-length-handle="'+index+'"]').focus({preventScroll:true});
+      $('note-timeline').querySelector('[data-length-handle="'+index+'"]').focus({preventScroll:true});
       $('note-status').textContent = name + ' · ' + durationText(duration, note.pitch === null);
     }
     let drag;
     handle.onpointerdown = event => {
       if (!event.isPrimary || event.button !== 0) return;
-      drag = {id:event.pointerId, x:event.clientX, scroll:timeline.parentElement.scrollLeft, duration:note.duration};
+      drag = {id:event.pointerId, x:event.clientX, scroll:scroller.scrollLeft, duration:note.duration};
       handle.setPointerCapture(event.pointerId);
     };
     function dragDuration(event) {
-      const pixels = event.clientX - drag.x + timeline.parentElement.scrollLeft - drag.scroll;
+      const pixels = event.clientX - drag.x + scroller.scrollLeft - drag.scroll;
       const length = drag.duration + pixels / quarterWidth;
       return durations.reduce((best,value) => Math.abs(value-length) < Math.abs(best-length) ? value : best, drag.duration);
     }
@@ -337,14 +407,14 @@ function choose(index) {
   selected = index;
   renderScore();
 }
-$('score').addEventListener('click', event => {
+$('note-timeline').addEventListener('click', event => {
   const group = event.target.closest('[data-note]');
   if (group) {
     choose(Number(group.dataset.note));
-    $('score').querySelector('[data-note="'+selected+'"]').focus({preventScroll:true});
+    $('note-timeline').querySelector('[data-note="'+selected+'"]').focus({preventScroll:true});
   }
 });
-$('score').addEventListener('keydown', event => {
+$('note-timeline').addEventListener('keydown', event => {
   if (event.target.dataset.note !== undefined && ['Enter',' '].includes(event.key)) {
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent('click', {bubbles:true}));
@@ -384,12 +454,16 @@ function validProject(data) {
       (!legacy && !validNumber(data.bars, 1, maxBars)) ||
       !rows(data.steps, row => Array.isArray(row) && row.length === (legacy ? barSlots : maxBars * barSlots) && row.every(boolean)) ||
       !rows(data.levels, level => validNumber(level,0,100)) || !rows(data.muted, boolean) ||
-      !Array.isArray(data.notes) || data.notes.length > 32 ||
+      !Array.isArray(data.notes) || data.notes.length > maxNotes ||
+      (data.noteLines !== undefined && !validNumber(data.noteLines, 1, maxLines)) ||
       !data.notes.every(note => note && (note.pitch === null || validNumber(note.pitch,60,84)) && durations.includes(note.duration))) {
     throw new Error('Ungültiges Musikprojekt');
   }
-  if (!legacy) return data;
-  return {...data, version: 2, bars: 1,
+  const required = Math.max(1, Math.ceil(totalBeats(data.notes) / beatsPerLine));
+  if (required > maxLines) throw new Error('Das Stück ist zu lang');
+  const noteLines = Math.max(required, data.noteLines ?? 1);
+  if (!legacy) return {...data, noteLines};
+  return {...data, version: 2, bars: 1, noteLines,
     steps: data.steps.map(row => [...row, ...Array((maxBars - 1) * barSlots).fill(false)])};
 }
 function loadProject(raw) {
@@ -446,7 +520,19 @@ $('lower').onclick = () => changePitch(-1);
 $('raise').onclick = () => changePitch(1);
 $('earlier').onclick = () => moveNote(-1);
 $('later').onclick = () => moveNote(1);
-$('change-duration').onclick = () => { project.notes[selected].duration = Number($('duration').value); renderScore(); };
+$('change-duration').onclick = () => {
+  const duration = Number($('duration').value);
+  if (!fits(duration - project.notes[selected].duration)) return;
+  project.notes[selected].duration = duration;
+  renderScore();
+};
+$('add-line').onclick = () => {
+  if (project.noteLines >= maxLines) return;
+  project.noteLines++;
+  renderScore();
+  $('note-status').textContent = 'Vier Takte ergänzt.';
+};
+$('print-score').onclick = () => { stop(); window.print(); };
 $('delete-note').onclick = () => { project.notes.splice(selected,1); choose(Math.min(selected, project.notes.length-1)); };
 $('save').onclick = () => projectAction(() => {
   localStorage.setItem(storageKey,JSON.stringify(project));
@@ -464,7 +550,7 @@ $('import').onchange = async () => {
   const file = $('import').files[0];
   if (!file) return;
   try {
-    if (file.size > 20000) throw new Error('Datei zu groß');
+    if (file.size > 100000) throw new Error('Datei zu groß');
     loadProject(await file.text());
   } catch { $('project-status').textContent = 'Die Datei enthält kein passendes Musikprojekt.'; }
   finally { $('import').value = ''; }
