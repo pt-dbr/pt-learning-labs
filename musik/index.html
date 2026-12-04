@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../portal.css?v=6">
   <link rel="stylesheet" href="../pt-header.css">
   <link rel="stylesheet" href="../lab-qr.css">
-  <link rel="stylesheet" href="studio.css?v=5">
+  <link rel="stylesheet" href="studio.css?v=6">
   <script defer src="../lab-qr.js"></script>
   <script defer src="piano-samples.js"></script>
   <script defer src="audio.js?v=2"></script>
-  <script defer src="studio.js?v=5"></script>
+  <script defer src="studio.js?v=6"></script>
 </head>
 <body>
   <header class="site-header">
@@ -50,10 +50,10 @@
     </section>
     <section class="panel" id="notes" hidden>
       <h2>Klaviatur &amp; Notenwerkstatt</h2>
-      <p>Spiele einzelne Töne oder mehrere Tasten gleichzeitig. Wenn du „Töne übernehmen“ einschaltest, landen gespielte Töne nacheinander im Notensystem.</p>
+      <p>Spiele auf der Klaviatur. Jeder gespielte Ton erscheint sofort als Balken und als Note darunter. Schalte „Töne übernehmen“ aus, wenn du frei ausprobieren möchtest.</p>
       <div class="scroller"><div id="piano" aria-label="Klaviatur"></div></div>
       <div class="controls">
-        <label><input id="capture" type="checkbox"> Töne übernehmen</label>
+        <label><input id="capture" type="checkbox" checked> Töne übernehmen</label>
         <label>Notenwert <select id="duration"><option value="4">Ganze</option><option value="2">Halbe</option><option value="1" selected>Viertel</option><option value=".5">Achtel</option><option value=".25">Sechzehntel</option></select></label>
         <button id="rest" type="button">Pause setzen</button>
         <button id="note-play" type="button">Tonfolge abspielen</button>

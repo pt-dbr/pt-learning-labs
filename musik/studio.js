@@ -184,11 +184,11 @@ async function playKey(key, token) {
   const current = generation;
   heldKeys.set(token, voice);
   key.classList.add('sounding');
+  const midi = Number(key.dataset.pitch);
+  if ($('capture').checked) addNote(midi);
   if (!await enablePiano()) { releaseKey(token); return; }
   if (generation !== current || (!voice.released && heldKeys.get(token) !== voice)) return;
-  const midi = Number(key.dataset.pitch);
   voice.end = studioAudio.keys(midi, studioAudio.now() + .008, voice.released ? .25 : 1.7);
-  if ($('capture').checked) addNote(midi);
 }
 function releaseKey(token) {
   const voice = heldKeys.get(token);
